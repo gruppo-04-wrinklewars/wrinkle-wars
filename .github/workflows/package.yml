@@ -1,0 +1,49 @@
+name: Package completo
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout dei commit registrati
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Crea ZIP dei file versionati
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          mkdir -p "$stage/wrinkle-wars"
+          git archive --format=tar HEAD | tar -xf - -C "$stage/wrinkle-wars"
+          for component in backend frontend marketing; do
+            mkdir -p "$stage/wrinkle-wars/$component"
+            git -C "$component" archive --format=tar HEAD | tar -xf - -C "$stage/wrinkle-wars/$component"
+          done
+          safe_ref=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '_')
+          archive="$RUNNER_TEMP/wrinkle-wars-${safe_ref}.zip"
+          (cd "$stage" && zip -qr "$archive" wrinkle-wars)
+          printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
+      - name: Pubblica artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrinkle-wars-completo
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+      - name: Allega ZIP alla release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: gh release upload "$RELEASE_TAG" "$ARCHIVE" --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,12 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/gruppo-04-wrinklewars/backend.git
+	branch = main
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/gruppo-04-wrinklewars/frontend.git
+	branch = main
+[submodule "marketing"]
+	path = marketing
+	url = https://github.com/gruppo-04-wrinklewars/marketing.git
+	branch = main
