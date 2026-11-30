@@ -8,7 +8,15 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 
 > **Stato del progetto — pubblicazione progressiva**
 >
-> Il riferimento è la V8.2.0 del progetto locale. Al 30 novembre 2026 il backend è completo (45/45 issue BE chiuse) e il submodule registra il merge `5c97eadb1ad247027234b9bd8a085fb7cd995c88`. Il collaudo locale documentato nella [PR backend #72](https://github.com/gruppo-04-wrinklewars/backend/pull/72) ha superato 65 JUnit (59 versionati e 6 solo locali), build Docker e controlli HTTP, inclusi riavvio e persistenza. Il frontend e marketing rimangono ai commit precedentemente registrati. Il frontend integrato è ancora incompleto: non è ancora verificabile il gioco completo da questo snapshot. I comandi per lo stack completo valgono dopo l'integrazione del frontend. Il backend può essere avviato separatamente; vedere la sezione 5. Non è una release ufficiale.
+> Il riferimento è la V8.2.1 (matchmaking) del progetto locale. Al 30 novembre 2026 il backend è completo (46/46 issue BE chiuse) e il submodule registra il merge `bffa91fba726edb4a76ad277fbf00dbf14037e1a`. Il collaudo V8.2.0 documentato nella [PR backend #72](https://github.com/gruppo-04-wrinklewars/backend/pull/72) ha superato 65 JUnit, build Docker e controlli HTTP, inclusi riavvio e persistenza. La [BE-46 / PR backend #73](https://github.com/gruppo-04-wrinklewars/backend/pull/73) ha superato l'intera suite aggiornata: 77 JUnit (71 versionati e 6 solo locali), zero errori, fallimenti o test saltati. Il collaudo Docker/HTTP della nuova funzionalità e quello nel browser restano da effettuare. Frontend e marketing rimangono ai commit precedentemente registrati: le modifiche frontend V8.2.1 sono disponibili nella distribuzione locale, non ancora nel submodule. Il gioco completo non è ancora verificabile da questo snapshot. I comandi per lo stack completo valgono dopo l'integrazione del frontend; il backend può essere avviato separatamente (sezione 5). Non è una release ufficiale.
+
+### Novità backend V8.2.1 — BE-46
+
+- Ricerca esatta del giocatore tramite ID: `GET /api/users/{id}`; ricerca nickname esistente invariata.
+- Abbinamento automatico: `POST /api/challenges/automatic` con `deckId` del proprio mazzo e modalità `BASE`. Le API richiedono autenticazione; il POST richiede anche il token CSRF.
+- Priorità agli account idonei con sessione valida e attività negli ultimi due minuti; in assenza di giocatori online, scelta dell'ultimo login più recente. Presenza in memoria della singola istanza backend.
+- Invio della sfida anche a un destinatario offline: stato `PENDING`, accettazione obbligatoria e scadenza originale di 72 ore. Vincoli dei mazzi, limite di sfide e motore di combattimento invariati.
+- Aggiornamento dell'ultimo accesso a ogni login riuscito senza duplicare il premio giornaliero. Nessuna modifica allo schema del database.
 
 ## Indice
 
@@ -433,7 +441,7 @@ La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e 
 
 ### Test backend su PostgreSQL isolato
 
-Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo finale ha eseguito 65 test senza errori, fallimenti o test saltati; 59 sono versionati, mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
+Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-46 della V8.2.1 ha eseguito 77 test senza errori, fallimenti o test saltati; 71 sono versionati (inclusi i 12 nuovi test di selezione, presenza e integrazione PostgreSQL), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -480,6 +488,7 @@ La build deve concludersi senza errori. Controllare anche il funzionamento reale
 - [ ] Home, asset e Swagger raggiungibili; nessun errore bloccante nei log.
 - [ ] Registrazione, login, logout e autorizzazioni verificati nella versione completa.
 - [ ] Catalogo, collezione, acquisti, apertura pacchetti, mazzi, scambi, sfide e storico verificati.
+- [ ] Ricerca per ID e abbinamento automatico verificati via HTTP e browser con due account, anche con destinatario offline; nessuna battaglia prima dell'accettazione.
 - [ ] Profilo, privacy, assistenza e backoffice verificati secondo le funzionalità pubblicate.
 - [ ] Dopo un riavvio normale, dati conservati e seed non duplicato.
 - [ ] ZIP generato dai commit collaudati, estratto e verificato su una cartella pulita.
