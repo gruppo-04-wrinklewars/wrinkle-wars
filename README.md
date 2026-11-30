@@ -8,7 +8,7 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 
 > **Stato del progetto — pubblicazione progressiva**
 >
-> Il riferimento è la V8.2.0 del progetto locale. Le repository GitHub vengono popolate per task e i submodule fissano commit precisi. Nello snapshot iniziale qui registrato il backend arriva alla BE-15 (Spring Security), il frontend contiene i file iniziali e marketing contiene la struttura delle cartelle. Il gioco completo non è ancora avviabile da questo snapshot: mancano i Dockerfile, parti del backend, i componenti React, gli stili e gli asset. I comandi per il gioco completo riportati di seguito sono la procedura da usare dopo la pubblicazione delle dipendenze mancanti e l'aggiornamento dei submodule. Il sistema di assemblaggio ZIP è stato collaudato; l'avvio integrato da questa repository resta da verificare. Non è una release ufficiale.
+> Il riferimento è la V8.2.0 del progetto locale. Al 30 novembre 2026 il backend è completo (45/45 issue BE chiuse) e il submodule registra il merge `5c97eadb1ad247027234b9bd8a085fb7cd995c88`. Il collaudo locale documentato nella [PR backend #72](https://github.com/gruppo-04-wrinklewars/backend/pull/72) ha superato 65 JUnit (59 versionati e 6 solo locali), build Docker e controlli HTTP, inclusi riavvio e persistenza. Il frontend e marketing rimangono ai commit precedentemente registrati. Il frontend integrato è ancora incompleto: non è ancora verificabile il gioco completo da questo snapshot. I comandi per lo stack completo valgono dopo l'integrazione del frontend. Il backend può essere avviato separatamente; vedere la sezione 5. Non è una release ufficiale.
 
 ## Indice
 
@@ -71,7 +71,7 @@ wrinkle-wars/
         └── social-media/
 ```
 
-La struttura si amplia con le pubblicazioni successive. In particolare, per l'avvio con Docker occorreranno `backend/wrinkle-wars-backend/Dockerfile`, `frontend/wrinkle-wars-frontend/Dockerfile` e `frontend/wrinkle-wars-frontend/nginx.conf`, previsti dalla V8.2.0.
+Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CREDENTIALS.example.txt`, sorgenti e documentazione. Per lo stack completo occorreranno anche `frontend/wrinkle-wars-frontend/Dockerfile`, `frontend/wrinkle-wars-frontend/nginx.conf` e i sorgenti frontend completi.
 
 | Tecnologia | Versione/configurazione |
 | --- | --- |
@@ -173,6 +173,18 @@ Aprire la cartella estratta e verificare che contenga `docker-compose.yml`, `bac
 
 ## 4. Controlli prima dell'avvio
 
+### Preparare le credenziali staff locali (obbligatorio)
+
+Dalla radice `wrinkle-wars`, se non esiste già il file locale, copiare il modello:
+
+```powershell
+Copy-Item .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.example.txt .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt
+notepad .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt
+```
+
+Compilare i valori richiesti per OWNER, ADMIN e DEVELOPER con password temporanee distinte e valide. Chi possiede la distribuzione originale autorizzata può copiare il file originale in questa stessa posizione per il solo collaudo locale isolato. Non sovrascrivere un file già configurato. Il file effettivo è escluso da Git, dagli ZIP pubblici e dal contesto di build Docker; Compose lo monta in sola lettura in `/app/STAFF-CREDENTIALS.txt`. Non pubblicare password staff né riutilizzarle in produzione. La prima attivazione richiede la personalizzazione delle credenziali.
+
+
 Aprire PowerShell nella cartella principale che contiene `docker-compose.yml`, non nella sola cartella backend o frontend.
 
 ```powershell
@@ -180,6 +192,7 @@ Get-Location
 Get-ChildItem -Force
 Test-Path .\docker-compose.yml
 Test-Path .\backend\wrinkle-wars-backend\Dockerfile
+Test-Path .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt -PathType Leaf
 Test-Path .\frontend\wrinkle-wars-frontend\Dockerfile
 Test-Path .\frontend\wrinkle-wars-frontend\nginx.conf
 Test-Path .\frontend\wrinkle-wars-frontend\src\App.jsx
@@ -200,7 +213,23 @@ Non terminare processi sconosciuti: identificare il servizio e fermarlo solo se 
 
 ## 5. Avvio completo con Docker Desktop
 
-> Procedura destinata a uno snapshot completo dei componenti. Non è necessario eseguire prima l'avvio manuale della sezione 8.
+> L'avvio completo richiede il frontend integrato. Il backend già collaudato può essere avviato separatamente, dopo avere preparato il file staff come nella sezione 4.
+
+### Avviare soltanto backend e database (disponibile ora)
+
+Dalla radice della repository principale:
+
+```powershell
+docker compose up --build -d db backend
+docker compose ps
+docker compose logs --tail=100 backend
+```
+
+Aprire http://localhost:8080/swagger-ui.html e verificare che il catalogo `/api/cards` contenga 80 carte. Attendere l'inizializzazione effettiva dei dati, non soltanto la prima risposta HTTP. Questo comando non costruisce il frontend. In alternativa, dalla cartella `backend/wrinkle-wars-backend` si può usare il Compose del solo backend, ma non avviare contemporaneamente entrambi gli stack sulla stessa porta. La verifica Docker/HTTP è stata eseguita sul Compose backend; il Compose principale aggiornato richiede ancora una verifica integrata.
+
+### Avviare il gioco completo (dopo l'integrazione frontend)
+
+Non è necessario eseguire prima l'avvio manuale della sezione 8.
 
 1. Avviare Docker Desktop.
 2. Aprire PowerShell nella cartella `wrinkle-wars`.
@@ -396,15 +425,15 @@ Remove-Item Env:DB_URL,Env:DB_USERNAME,Env:DB_PASSWORD,Env:DDL_AUTO -ErrorAction
 
 Il database Compose è separato da un PostgreSQL installato sul computer: non importa automaticamente dati da installazioni precedenti. La configurazione non introduce nuove migrazioni Flyway. Prima di utilizzare dati storici fare un backup e verificare la compatibilità dello schema.
 
-La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e timeout di inattività di 30 minuti. Il profilo https abilita Secure ma non configura certificati o terminazione TLS. Non abilitarlo per l'uso HTTP locale. I controlli delle autorizzazioni sui singoli endpoint dipendono dai componenti applicativi di autenticazione, ancora in pubblicazione nello snapshot iniziale.
+La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e timeout di inattività di 30 minuti. Il profilo https abilita Secure ma non configura certificati o terminazione TLS. Non abilitarlo per l'uso HTTP locale. I controlli delle autorizzazioni sui singoli endpoint sono implementati nel backend; il collaudo HTTP ha verificato, tra l'altro, il rifiuto dell'accesso backoffice a un utente normale.
 
 **Non usare questa configurazione su Internet o in produzione.** Il Compose espone frontend e backend solo su 127.0.0.1; PostgreSQL resta sulla rete interna. Non modificare i binding per renderli pubblici senza una configurazione di sicurezza dedicata. Non inserire password reali, token GitHub, chiavi, dump con dati personali o dati di account nei commit o negli ZIP pubblici.
 
 ## 10. Test e collaudo
 
-### Test backend sullo snapshot iniziale
+### Test backend su PostgreSQL isolato
 
-Il profilo di test H2 iniziale usa ddl-auto=none. Con il seed attivo dalla BE-14, il test del contesto necessita invece di uno schema PostgreSQL. I comandi qui sotto si riferiscono ai test già presenti in questo snapshot; non usare il database di gioco.
+Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo finale ha eseguito 65 test senza errori, fallimenti o test saltati; 59 sono versionati, mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -416,10 +445,12 @@ docker exec ww-readme-test-db pg_isready -U postgres -d wrinklewars_test
 Ripetere pg_isready se il database non è ancora pronto. Eseguire:
 
 ```powershell
-.\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=create" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" test
+$env:WW_ERASURE_DB_TEST = "true"
+$env:WW_BE32_DB_TEST = "true"
+.\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=update" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" test
 ```
 
-Il valore create ricrea lo schema: usarlo esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, zero errori e zero fallimenti nei test effettivamente eseguiti. I report Maven sono in target/surefire-reports/.
+La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
 
 Al termine:
 
@@ -427,7 +458,7 @@ Al termine:
 docker stop ww-readme-test-db
 ```
 
-Il container --rm viene eliminato dopo l'arresto. Quando la BE-43 pubblicherà l'intera suite V8.2.0, seguire anche le istruzioni specifiche dei test di integrazione nel changelog backend, con database sacrificabile separato e il flag WW_ERASURE_DB_TEST dove richiesto. Non eseguire tali test sul database del gioco.
+Il container --rm viene eliminato dopo l'arresto. Rimuovere le variabili di abilitazione dei test con `Remove-Item Env:WW_ERASURE_DB_TEST,Env:WW_BE32_DB_TEST -ErrorAction SilentlyContinue`. Non eseguire tali test sul database del gioco. Vedere anche il README e il changelog backend.
 
 ### Test frontend
 
