@@ -8,7 +8,7 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 
 > **Stato del progetto — pubblicazione progressiva**
 >
-> Snapshot backend intermedio BE-47–52, tratto dalla V8.2.2 locale. Al 30 novembre 2026 risultano 52/59 task BE chiuse. Il submodule registra il merge `d058d42c2f1fc8b2563a4d7c33104de05dcb7d7f`. Il collaudo della [PR backend #88](https://github.com/gruppo-04-wrinklewars/backend/pull/88) ha superato 89 JUnit (83 versionati, 6 solo locali), zero errori, fallimenti e test saltati, su PostgreSQL 17.12 temporaneo. I precedenti collaudi [#72](https://github.com/gruppo-04-wrinklewars/backend/pull/72) e [#73](https://github.com/gruppo-04-wrinklewars/backend/pull/73) restano documentati nelle rispettive PR. BE-53–59 non ancora integrate. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.2.5 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Collaudo HTTP/browser e aggiornamento di un database esistente da verificare. Non è una release ufficiale.
+> Snapshot backend V8.2.2 (BE-47–56). Al 1 dicembre 2026 risultano 56/59 task BE chiuse. Il submodule registra il merge `ec44d4f36633bf6891442b264e5693811d5bcfb1`. Il collaudo della [PR backend #89](https://github.com/gruppo-04-wrinklewars/backend/pull/89) ha superato 91 JUnit (85 versionati, 6 solo locali), zero errori, fallimenti e test saltati, su PostgreSQL 17.12 temporaneo. I precedenti collaudi [#72](https://github.com/gruppo-04-wrinklewars/backend/pull/72), [#73](https://github.com/gruppo-04-wrinklewars/backend/pull/73) e [#88](https://github.com/gruppo-04-wrinklewars/backend/pull/88) restano documentati nelle rispettive PR. BE-57–59 non ancora integrate. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.2.5 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Collaudo HTTP/browser e aggiornamento di un database esistente da verificare. Non è una release ufficiale.
 
 ### Backoffice controllato — BE-47–52
 
@@ -16,7 +16,9 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 - Gerarchia Owner > Admin > Dev > USER: Owner e Admin gestiscono account di grado inferiore; Dev non modifica ruoli né disattiva/elimina account. Variazioni di crediti motivate e registrate nell'audit. Operazioni economiche sul proprio account staff rinviate alle BE-57–58.
 - Creazione carte con URL immagine HTTP/HTTPS e validazione dei dati; modifica di descrizione, immagine e stato. Le carte ritirate sono escluse dalle nuove battaglie e dalle nuove estrazioni; protezioni per disponibilità del mazzo iniziale e dei pacchetti.
 - Nuove colonne `active` nelle tabelle `elder_cards` e `consumable_cards`: eseguire un backup prima di aggiornare un database esistente. Collaudo effettuato su database temporaneo nuovo.
-- Creazione/modifica pacchetti, assegnazioni gratuite e FAQ/annunci restano da integrare nelle BE-53–59.
+- BE-53–56: creazione e modifica dei pacchetti, prezzo, immagine e stato; apertura dei pacchetti Base già ottenuti anche dopo il ritiro. Regali gratuiti di pacchetti Base attivi, uno per richiesta, a destinatari autorizzati, con motivazione e audit. Pacchetti consumabili configurabili ma non acquistabili/apribili nella modalità Base.
+- 228 FAQ originali inizializzate una sola volta; gestione di FAQ e annunci con pubblicazione, modifica e ritiro. Classificazione originale conservata. Modifica delle categorie FAQ e operazioni economiche sul proprio account staff rinviate alle BE-57–59.
+- Nuovi campi dei pacchetti e seed FAQ: eseguire un backup prima di aggiornare un database esistente.
 
 ### Novità backend V8.2.1 — BE-46
 
@@ -449,7 +451,7 @@ La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e 
 
 ### Test backend su PostgreSQL isolato
 
-Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-47–52 ha eseguito 89 test senza errori, fallimenti o test saltati; 83 sono versionati (inclusi 12 nuovi test backoffice rispetto alla BE-46), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
+Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-53–56 ha eseguito 91 test senza errori, fallimenti o test saltati; 85 sono versionati (inclusi 14 nuovi test backoffice rispetto alla BE-46), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
