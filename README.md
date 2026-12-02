@@ -8,7 +8,16 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 
 > **Stato del progetto — pubblicazione progressiva**
 >
-> Backend V8.2.5 — Al 1 dicembre 2026 risultano 59/59 task BE chiuse. Il submodule registra il merge `5df0d865d96433d1f43efe735d4122976c2e990d`. Il collaudo della [PR backend #90](https://github.com/gruppo-04-wrinklewars/backend/pull/90) ha superato 94 JUnit nel primo commit e 101 JUnit nel secondo (95 versionati, 6 solo locali nella suite finale), zero errori, fallimenti e test saltati, su due database PostgreSQL 17.12 temporanei. I precedenti collaudi [#72](https://github.com/gruppo-04-wrinklewars/backend/pull/72), [#73](https://github.com/gruppo-04-wrinklewars/backend/pull/73), [#88](https://github.com/gruppo-04-wrinklewars/backend/pull/88) e [#89](https://github.com/gruppo-04-wrinklewars/backend/pull/89) restano documentati nelle rispettive PR. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.2.5 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Collaudo HTTP/browser e aggiornamento di un database esistente da verificare. Non è una release ufficiale.
+> Backend V8.3.3 — Al 2 dicembre 2026 risultano 71/71 task BE chiuse. Il submodule registra il merge `bf4d48c12f75b9d866306988a8e1aeee4fb945af` della [PR backend #103](https://github.com/gruppo-04-wrinklewars/backend/pull/103), con cinque commit funzionali conservati e tree identico al checkout collaudato. Suite locale: 121 JUnit (115 versionati, 6 solo locali), 323/323 richieste nel test di carico, upgrade su PostgreSQL temporaneo riuscito, 17/17 test Node e build Vite del frontend locale separato. [GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/46785934266): 115/115 JUnit, zero errori, fallimenti o test saltati. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.3.3 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Nessun aggiornamento o collaudo del database di produzione effettuato. Non è una release ufficiale.
+
+### Backoffice avanzato — BE-60–71
+
+- Dashboard staff con presenza online, iscrizioni, battaglie concluse e pacchetti pagati; serie giornaliere su 7, 14 o 30 giorni nel fuso Europe/Rome.
+- Filtri parametrizzati prima di paginazione e conteggio; export CSV con colonne consentite, gerarchia staff, audit e limite di 10.000 righe.
+- Manutenzione programmata da Owner/Admin, con blocco delle nuove operazioni di gioco previste e conservazione delle letture e delle battaglie già avviate. Nuova tabella `maintenance_window`.
+- Annunci con pubblicazione e scadenza programmabili, mediante colonne nullable `publish_at` e `expire_at` in `static_pages`.
+- Correzione del blocco concorrente per autocrediti e autoregali dello staff. Test HTTP, autorizzazioni e concorrenza estesi; test di carico isolato e CI automatica.
+- Upgrade verificato su un database sacrificabile inizializzato con V8.2.6. Prima di aggiornare un database reale, effettuare un backup verificato. Il test di carico breve non misura la capacità massima in produzione. Non eseguito un test dedicato di riavvio durante una finestra programmata.
 
 ### Backoffice controllato — BE-47–52
 
@@ -451,7 +460,7 @@ La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e 
 
 ### Test backend su PostgreSQL isolato
 
-Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-57–59 ha eseguito 101 test senza errori, fallimenti o test saltati; 95 sono versionati (inclusi 24 nuovi test backoffice rispetto alla BE-46), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
+Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-60–71 ha eseguito 121 test senza errori, fallimenti o test saltati; 115 sono versionati (con 20 nuovi test rispetto alla BE-59), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
