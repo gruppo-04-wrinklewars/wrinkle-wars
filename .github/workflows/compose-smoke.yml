@@ -1,0 +1,82 @@
+name: Compose integration smoke test
+on:
+  pull_request:
+    paths:
+      - 'backend'
+      - 'frontend'
+      - 'docker/frontend/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/compose-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: ww-compose-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Create temporary staff fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          for role in OWNER ADMIN DEVELOPER; do
+            printf '%s_EMAIL=%s@example.org\n' "$role" "${role,,}"
+            printf '%s_PASSWORD=%sA1\n' "$role" "$(openssl rand -hex 16)"
+          done > backend/wrinkle-wars-backend/STAFF-CREDENTIALS.txt
+      - name: Validate and start isolated stack
+        run: |
+          docker compose config --quiet
+          docker compose up --build -d
+      - name: Check database, backend, frontend and reverse proxy
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8080/api/cards > "$RUNNER_TEMP/ww-direct.json" 2>/dev/null &&
+               python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1]))) == 80' "$RUNNER_TEMP/ww-direct.json" 2>/dev/null &&
+               curl -fsS --max-time 5 http://127.0.0.1:5173/ > "$RUNNER_TEMP/ww-home.html" 2>/dev/null &&
+               curl -fsS --max-time 5 http://127.0.0.1:5173/api/cards > "$RUNNER_TEMP/ww-proxy.json" 2>/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 3
+          done
+          test "$ready" = true
+          docker compose exec -T db pg_isready -U postgres -d wrinklewars
+          docker compose exec -T frontend nginx -t
+          curl -fsS --max-time 10 http://127.0.0.1:5173/accesso > "$RUNNER_TEMP/ww-route.html"
+          cmp "$RUNNER_TEMP/ww-home.html" "$RUNNER_TEMP/ww-route.html"
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          from pathlib import Path
+          temp = Path(os.environ["RUNNER_TEMP"])
+          direct = json.loads((temp / "ww-direct.json").read_text())
+          proxy = json.loads((temp / "ww-proxy.json").read_text())
+          assert isinstance(direct, list) and len(direct) == 80
+          assert sorted(map(lambda v: json.dumps(v, sort_keys=True), direct)) == sorted(map(lambda v: json.dumps(v, sort_keys=True), proxy))
+          html = (temp / "ww-home.html").read_text()
+          assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', html)
+          assert any(asset.endswith(".js") for asset in assets), assets
+          for asset in assets:
+              with urllib.request.urlopen("http://127.0.0.1:5173" + asset, timeout=10) as response:
+                  assert response.status == 200 and len(response.read()) > 0
+          print("PASS: 80 cards, matching API proxy, SPA deep link and built assets")
+          PY
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+      - name: Remove isolated containers and database
+        if: always()
+        run: |
+          docker compose down --volumes --remove-orphans
+          rm -f backend/wrinkle-wars-backend/STAFF-CREDENTIALS.txt
