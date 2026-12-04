@@ -6,7 +6,11 @@ Wrinkle Wars è un gioco di carte ambientato nelle Terre Canute. Il progetto com
 
 Questa è la repository di integrazione: permette di scaricare i tre componenti nelle versioni esatte selezionate dal gruppo, avviarli insieme e distribuire un archivio ZIP completo.
 
-> **Stato del progetto — pubblicazione progressiva**
+> **Integration snapshot — 4 December 2026**
+>
+> Backend `main` is pinned to `50da4424e695ec2391c23ab7d4c089c46cfbb49f` (BE-72, [PR #113](https://github.com/gruppo-04-wrinklewars/backend/pull/113), 87 individual commits, 115/115 local JUnit tests and successful GitHub Actions). Frontend `main` is pinned to `5199654b6e5c25b6a225757a18e6402dc06b5fb6`. The frontend repository now places `package.json`, `src/` and `index.html` at its root instead of `wrinkle-wars-frontend/`. The selected frontend commit has no Dockerfile or nginx.conf, and its history has no common ancestor with the previous pinned frontend commit according to GitHub's compare API. The Compose frontend build path and the older frontend path examples below are therefore not valid for this snapshot. No integrated build, runtime or production database check has been performed. Marketing is unchanged. The separate local V8.3.3 English documentation archive has not been uploaded in full. This is a source synchronization, not a release.
+
+> **Stato del progetto — pubblicazione progressiva** (historical snapshot, 2 December 2026)
 >
 > Backend V8.3.3 — Al 2 dicembre 2026 risultano 71/71 task BE chiuse. Il submodule registra il merge `bf4d48c12f75b9d866306988a8e1aeee4fb945af` della [PR backend #103](https://github.com/gruppo-04-wrinklewars/backend/pull/103), con cinque commit funzionali conservati e tree identico al checkout collaudato. Suite locale: 121 JUnit (115 versionati, 6 solo locali), 323/323 richieste nel test di carico, upgrade su PostgreSQL temporaneo riuscito, 17/17 test Node e build Vite del frontend locale separato. [GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/46785934266): 115/115 JUnit, zero errori, fallimenti o test saltati. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.3.3 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Nessun aggiornamento o collaudo del database di produzione effettuato. Non è una release ufficiale.
 
