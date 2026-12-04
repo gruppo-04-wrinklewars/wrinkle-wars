@@ -8,7 +8,11 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 
 > **Integration snapshot — 4 December 2026**
 >
-> Backend `main` is pinned to `50da4424e695ec2391c23ab7d4c089c46cfbb49f` (BE-72, [PR #113](https://github.com/gruppo-04-wrinklewars/backend/pull/113), 87 individual commits, 115/115 local JUnit tests and successful GitHub Actions). Frontend `main` is pinned to `5199654b6e5c25b6a225757a18e6402dc06b5fb6`. The frontend repository now places `package.json`, `src/` and `index.html` at its root instead of `wrinkle-wars-frontend/`. The selected frontend commit has no Dockerfile or nginx.conf, and its history has no common ancestor with the previous pinned frontend commit according to GitHub's compare API. The Compose frontend build path and the older frontend path examples below are therefore not valid for this snapshot. No integrated build, runtime or production database check has been performed. Marketing is unchanged. The separate local V8.3.3 English documentation archive has not been uploaded in full. This is a source synchronization, not a release.
+> Backend main is pinned to `50da4424e695ec2391c23ab7d4c089c46cfbb49f` (BE-72, [PR #113](https://github.com/gruppo-04-wrinklewars/backend/pull/113), 87 individual commits, 115/115 local JUnit tests and successful GitHub Actions). Frontend main is pinned to `5199654b6e5c25b6a225757a18e6402dc06b5fb6`; its new root-level React/Vite layout replaces the old nested layout. Marketing is unchanged. The separate local V8.3.3 archive has not been uploaded in full. This is not a release.
+>
+> **Compose compatibility:** the integration repository supplies `docker/frontend/Dockerfile`, a restricted build context and `docker/frontend/nginx.conf`. The frontend builds with Node.js 24 and serves the production bundle through Nginx, including React Router deep links and the same-origin `/api` proxy to the backend. No frontend or backend source changes are required. For manual frontend development, use the `frontend/` directory and Node.js 24. The historical instructions below referring to the old frontend subdirectory, frontend-provided Docker files or Vite 6 describe the previous snapshot, not the current source layout. The integrated Compose smoke test checks startup, 80 cards, proxy responses and static assets; its result must be verified before declaring the stack tested.
+>
+> **Functional limitation:** the current frontend login and registration pages are prototypes and are not connected to the authentication API. Container compatibility does not constitute end-to-end gameplay validation. No production deployment or database migration is part of this change.
 
 > **Stato del progetto — pubblicazione progressiva** (historical snapshot, 2 December 2026)
 >
@@ -224,9 +228,9 @@ Get-ChildItem -Force
 Test-Path .\docker-compose.yml
 Test-Path .\backend\wrinkle-wars-backend\Dockerfile
 Test-Path .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt -PathType Leaf
-Test-Path .\frontend\wrinkle-wars-frontend\Dockerfile
-Test-Path .\frontend\wrinkle-wars-frontend\nginx.conf
-Test-Path .\frontend\wrinkle-wars-frontend\src\App.jsx
+Test-Path .\docker\frontend\Dockerfile
+Test-Path .\docker\frontend\nginx.conf
+Test-Path .\frontend\src\app\App.jsx
 docker compose config --quiet
 ```
 
@@ -412,7 +416,7 @@ Su macOS/Linux usare `./mvnw` al posto di `.\mvnw.cmd` e impostare le variabili 
 Aprire un altro PowerShell e raggiungere la cartella frontend (adattare il percorso alla posizione del proprio clone/ZIP):
 
 ```powershell
-cd "$HOME\Downloads\wrinkle-wars\frontend\wrinkle-wars-frontend"
+cd "$HOME\Downloads\wrinkle-wars\frontend"
 npm ci
 npm run dev
 ```
