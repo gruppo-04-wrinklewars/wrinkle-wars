@@ -12,11 +12,13 @@ Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuit
 
 | Componente | Commit integrato | Stato |
 | --- | --- | --- |
-| Backend | [`0d57a4a`](https://github.com/gruppo-04-wrinklewars/backend/tree/0d57a4aa2edf70a067eb4dce945e424c65d046e9) | Implementazioni BE-01–83 integrate, eccetto il collaudo finale BE-80; criteri residui BE-78/79 |
+| Backend | [`6450792`](https://github.com/gruppo-04-wrinklewars/backend/tree/64507923109577f0979a2318f39bf73ce47d4f06) | Implementazioni BE-01–83 integrate, eccetto il collaudo finale BE-80; criteri residui BE-78/79 |
 | Frontend | [`5199654`](https://github.com/gruppo-04-wrinklewars/frontend/tree/5199654b6e5c25b6a225757a18e6402dc06b5fb6) | Interfaccia in sviluppo; main del componente ispezionato a `d169fcda6ba6757f9f10faf5500c8c4466bf6449`, non ancora integrato |
 | Marketing | [`c09cb2b`](https://github.com/gruppo-04-wrinklewars/marketing/tree/c09cb2b2a4bc9ca945706c37c639e88b05245564) | Materiali versionati, invariati |
 
-**Backend:** 144/144 JUnit versionati superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47532964547). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
+**Backend:** 144/144 JUnit versionati superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47541894964). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
+
+**Consegna locale:** la [PR #125](https://github.com/gruppo-04-wrinklewars/backend/pull/125) include il file originale di bootstrap staff nel backend e nei futuri ZIP dei file versionati. Il collaudo isolato del Compose backend ha verificato 80 carte e 3 account staff; la regressione JUnit e la CI sono riuscite. Le credenziali dimostrative sono pubbliche, non vanno considerate segrete e non sono adatte a un servizio esposto. Non è stato eseguito alcun intervento su Render.
 
 **Frontend e Compose:** la struttura React/Vite è ora alla radice di `frontend/`. Il Compose principale usa Node.js 24 e Nginx con proxy same-origin `/api` e fallback React Router. Il [precedente smoke test BE-72](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions/runs/47375241259) ha verificato avvio, catalogo di 80 carte, proxy, deep link e asset. Non è stato ripetuto con il pin backend attuale. Le pagine di autenticazione del frontend integrato sono prototipi non collegati alle API: non presentare questo snapshot come gioco completo collaudato.
 
@@ -134,7 +136,7 @@ wrinkle-wars/
         └── social-media/
 ```
 
-Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CREDENTIALS.example.txt`, sorgenti e documentazione. Il Dockerfile frontend e la configurazione Nginx sono forniti da questa repository in `docker/frontend/`; non occorrono Dockerfile nella repository frontend. Il codice React, il lockfile e gli asset sono già presenti nel submodule integrato, ma i flussi applicativi devono ancora essere completati e collaudati.
+Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CREDENTIALS.txt`, `STAFF-CREDENTIALS.example.txt`, sorgenti e documentazione. Il Dockerfile frontend e la configurazione Nginx sono forniti da questa repository in `docker/frontend/`; non occorrono Dockerfile nella repository frontend. Il codice React, il lockfile e gli asset sono già presenti nel submodule integrato, ma i flussi applicativi devono ancora essere completati e collaudati.
 
 | Tecnologia | Versione/configurazione |
 | --- | --- |
@@ -236,25 +238,13 @@ Aprire la cartella estratta e verificare che contenga `docker-compose.yml`, `bac
 
 ## 4. Controlli prima dell'avvio
 
-### Preparare le credenziali staff locali (obbligatorio)
+### File staff già incluso
 
-Dalla radice `wrinkle-wars`, se non esiste già il file locale, copiare il modello:
+Non occorre creare né copiare manualmente le credenziali: `backend/wrinkle-wars-backend/STAFF-CREDENTIALS.txt` è incluso nel submodule backend e contiene le credenziali dimostrative originali per OWNER, ADMIN e DEVELOPER. Consultare il file nella propria copia locale. Il file viene montato da Compose in sola lettura e rimane escluso dal contesto di build Docker. La prima attivazione degli account richiede la personalizzazione prevista dall'applicazione. Le credenziali versionate sono pubbliche e destinate esclusivamente al collaudo locale: per un servizio esposto utilizzare credenziali distinte e non pubbliche.
 
-```powershell
-Copy-Item .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.example.txt .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt
-notepad .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt
-```
-
-Compilare i valori richiesti per OWNER, ADMIN e DEVELOPER con password temporanee distinte e valide. Chi possiede la distribuzione originale autorizzata può copiare il file originale in questa stessa posizione per il solo collaudo locale isolato. Non sovrascrivere un file già configurato. Il file effettivo è escluso da Git, dagli ZIP pubblici e dal contesto di build Docker; Compose lo monta in sola lettura in `/app/STAFF-CREDENTIALS.txt`. Non pubblicare password staff né riutilizzarle in produzione. La prima attivazione richiede la personalizzazione delle credenziali.
-
-
-Aprire PowerShell nella cartella principale che contiene `docker-compose.yml`, non nella sola cartella backend o frontend.
+Controllare che il file sia presente:
 
 ```powershell
-Get-Location
-Get-ChildItem -Force
-Test-Path .\docker-compose.yml
-Test-Path .\backend\wrinkle-wars-backend\Dockerfile
 Test-Path .\backend\wrinkle-wars-backend\STAFF-CREDENTIALS.txt -PathType Leaf
 Test-Path .\docker\frontend\Dockerfile
 Test-Path .\docker\frontend\nginx.conf
@@ -276,7 +266,7 @@ Non terminare processi sconosciuti: identificare il servizio e fermarlo solo se 
 
 ## 5. Avvio completo con Docker Desktop
 
-> Lo stack integrato è configurato per avviare backend, database e frontend attualmente registrato. L'interfaccia è ancora in sviluppo e l'autenticazione non è collegata alle API; l'avvio dei container non equivale al collaudo del gioco completo. Preparare prima il file staff della sezione 4.
+> Lo stack integrato è configurato per avviare backend, database e frontend attualmente registrato. L'interfaccia è ancora in sviluppo e l'autenticazione non è collegata alle API; l'avvio dei container non equivale al collaudo del gioco completo. Il file staff è già incluso nel checkout; verificarne la presenza come indicato nella sezione 4.
 
 ### Avviare soltanto backend e database (disponibile ora)
 
@@ -346,7 +336,7 @@ Risposta attesa: accepting connections.
 | OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) | Specifica delle API |
 | PostgreSQL | db:5432 (rete Docker) | Non esposto all'host dal Compose |
 
-Aprire il frontend e, nella versione completa, utilizzare la registrazione o accedere con il proprio account di test. Le funzioni riservate allo staff dipendono dai ruoli e dal completamento dell'onboarding previsto. Le credenziali iniziali di eventuali account dimostrativi vanno distribuite in modo autorizzato e non devono essere credenziali reali o riutilizzate altrove.
+Aprire il frontend e, nella versione completa, utilizzare la registrazione o accedere con il proprio account di test. Le funzioni riservate allo staff dipendono dai ruoli e dal completamento dell'onboarding previsto. Le credenziali iniziali dimostrative sono già distribuite nel file staff versionato. Sono pubbliche; non riutilizzarle in ambienti esposti.
 
 Swagger permette di consultare gli endpoint implementati. Le chiamate protette richiedono una sessione valida e, per le operazioni soggette a CSRF, il token previsto dalle API. Non disabilitare CSRF per aggirare un errore 403. Il browser usa il proxy frontend per le chiamate del gioco; preferire sempre lo stesso indirizzo localhost, senza alternarlo con 127.0.0.1 durante una sessione.
 
@@ -502,7 +492,7 @@ Il recupero password è disabilitato finché tutte le seguenti variabili non son
 | `WW_RESET_EMAIL_FROM` | Mittente verificato |
 | `WW_RESET_FRONTEND_ORIGIN` | Origin frontend attendibile, senza percorso, query o frammento |
 
-Il Compose versionato non passa automaticamente queste tre variabili al container. Per abilitarle occorre una configurazione locale autorizzata o le variabili dell'ambiente di hosting; non inserire segreti nei file versionati. Il flusso usa `GET /api/auth/csrf`, `POST /api/auth/forgot-password` e `POST /api/auth/reset-password`. Il link email usa `/nuova-password#token=...`; il frontend deve rimuovere il frammento e conservare il token solo in memoria. La risposta HTTP 202 non garantisce la consegna email. Per il contratto completo consultare [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
+Il Compose versionato non passa automaticamente queste tre variabili al container. Per abilitarle occorre una configurazione locale autorizzata o le variabili dell'ambiente di hosting; non inserire segreti nei file versionati. Il flusso usa `GET /api/auth/csrf`, `POST /api/auth/forgot-password` e `POST /api/auth/reset-password`. Il link email usa `/nuova-password#token=...`; il frontend deve rimuovere il frammento e conservare il token solo in memoria. La risposta HTTP 202 non garantisce la consegna email. Per il contratto completo consultare [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
 
 | API notifiche | Funzione |
 | --- | --- |
@@ -512,13 +502,13 @@ Il Compose versionato non passa automaticamente queste tre variabili al containe
 | `PATCH /api/notifications/{id}/unread` | Segna come non letto |
 | `PATCH /api/notifications/read-all` | Segna tutti come letti |
 
-Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, OpenAPI generato e invio reale delle email restano da verificare.
+Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, OpenAPI generato e invio reale delle email restano da verificare.
 
 ## 10. Test e collaudo
 
 ### Test backend su PostgreSQL isolato
 
-Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **144 JUnit versionati** in 27 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
+Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **144 JUnit versionati** in 27 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -566,7 +556,7 @@ cd .\backend\wrinkle-wars-backend
 powershell -ExecutionPolicy Bypass -File .\generate-javadoc.ps1
 ```
 
-Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/JAVADOC.md).
+Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/JAVADOC.md).
 
 ### Test di carico HTTP
 
@@ -588,7 +578,7 @@ Dalla cartella backend, in un checkout di test isolato con fixture staff sinteti
 - [ ] Upgrade BE-81/83 verificato su copia isolata del database, senza intervenire sulla produzione.
 - [ ] Dopo un riavvio normale, dati conservati e seed non duplicato.
 - [ ] ZIP generato dai commit collaudati, estratto e verificato su una cartella pulita.
-- [ ] Nessuna credenziale reale o dato personale incluso negli artefatti pubblici.
+- [ ] Verificare che gli artefatti pubblici contengano soltanto le credenziali dimostrative autorizzate, senza credenziali di deployment o dati personali.
 
 Una build riuscita non prova da sola che tutte le funzionalità siano corrette. Il collaudo deve considerare anche i test effettivamente eseguiti, quelli eventualmente saltati e i flussi nel browser.
 
@@ -697,7 +687,7 @@ Il workflow [Package completo](https://github.com/gruppo-04-wrinklewars/wrinkle-
 5. Scaricare l'artifact **wrinkle-wars-completo**.
 6. Estrarre il file esterno e l'eventuale ZIP interno, verificare i tre componenti e il README.
 
-Un artifact può essere conservato per un periodo limitato e GitHub può richiedere l'accesso al proprio account. Non è una release ufficiale e non implica che il gioco sia completo. Il workflow esegue il packaging, non i test o la build applicativa. Non include `target/javadoc/` o i file staff ignorati: per la consegna finale BE-80 rigenerare JavaDoc e predisporre separatamente i materiali locali autorizzati, senza pubblicare credenziali private.
+Un artifact può essere conservato per un periodo limitato e GitHub può richiedere l'accesso al proprio account. Non è una release ufficiale e non implica che il gioco sia completo. Il workflow esegue il packaging, non i test o la build applicativa. Include il file staff dimostrativo versionato, ma non `target/javadoc/`, il test privato o altri file ignorati. Per la consegna finale BE-80 rigenerare JavaDoc e predisporre separatamente i materiali locali autorizzati, senza pubblicare credenziali private.
 
 ### Release ufficiale
 
