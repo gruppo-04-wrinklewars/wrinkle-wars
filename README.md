@@ -6,17 +6,34 @@ Wrinkle Wars è un gioco di carte ambientato nelle Terre Canute. Il progetto com
 
 Questa è la repository di integrazione: permette di scaricare i tre componenti nelle versioni esatte selezionate dal gruppo, avviarli insieme e distribuire un archivio ZIP completo.
 
-> **Integration snapshot — 4 December 2026**
->
-> Backend main is pinned to `0d57a4aa2edf70a067eb4dce945e424c65d046e9` (BE-72 through BE-76 complete; [PR #113](https://github.com/gruppo-04-wrinklewars/backend/pull/113) preserves 87 individual commits, [PR #114](https://github.com/gruppo-04-wrinklewars/backend/pull/114) preserves one commit for 16 service files, [PR #115](https://github.com/gruppo-04-wrinklewars/backend/pull/115) preserves one commit for two engine files, [PR #116](https://github.com/gruppo-04-wrinklewars/backend/pull/116) preserves one commit for 13 controller files, and [PR #117](https://github.com/gruppo-04-wrinklewars/backend/pull/117) preserves two commits for 11 configuration and security files. BE-81 and BE-82 backend implementations are merged in [PR #120](https://github.com/gruppo-04-wrinklewars/backend/pull/120), preserving two task commits for password recovery and challenge timestamps, including the CI test-count adjustment; 131/131 local JUnit tests and [successful GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47523691066). Password recovery remains disabled until email configuration is supplied; actual email delivery, frontend integration and production database upgrade have not been verified). BE-83 persistent notifications are merged in [PR #122](https://github.com/gruppo-04-wrinklewars/backend/pull/122), preserving one task commit for 17 files; 144/144 local JUnit tests and [successful GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47528307322). Notifications are retained for the lifetime of the account with no player deletion or age-based cleanup; frontend integration remains pending. BE-77 test documentation is merged in [PR #123](https://github.com/gruppo-04-wrinklewars/backend/pull/123), preserving one task commit for 29 files; 144/144 local JUnit tests and [successful GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47531126709). Final frontend tests, build, HTTP load testing and integrated validation are deferred to BE-80 after frontend completion. BE-78 and BE-79 backend documentation and tooling are merged in [PR #124](https://github.com/gruppo-04-wrinklewars/backend/pull/124), preserving two task commits for 12 files; 144/144 local JUnit tests, [successful GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47532964547), and successful JavaDoc generation with zero warning lines. Interactive browser search and final frontend source review remain unverified. Frontend main is pinned to `5199654b6e5c25b6a225757a18e6402dc06b5fb6`; its new root-level React/Vite layout replaces the old nested layout. Marketing is unchanged. The separate local V8.3.3 archive has not been uploaded in full. This is not a release.
->
-> **Compose compatibility:** the integration repository supplies `docker/frontend/Dockerfile`, a restricted build context and `docker/frontend/nginx.conf`. The frontend builds with Node.js 24 and serves the production bundle through Nginx, including React Router deep links and the same-origin `/api` proxy to the backend. No frontend or backend source changes are required. For manual frontend development, use the `frontend/` directory and Node.js 24. The historical instructions below referring to the old frontend subdirectory, frontend-provided Docker files or Vite 6 describe the previous snapshot, not the current source layout. The integrated Compose smoke test [passed for the previous BE-72 snapshot](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions/runs/47375241259), including startup, 80 cards, proxy responses and static assets. Local Docker startup and the 80-card proxy response were also verified after the original staff credentials file was restored. The BE-73 through BE-79 backend documentation updates and BE-81 through BE-83 backend implementations passed backend CI; the integrated Compose test has not been rerun for this new pin. BE-81 requires two nullable columns on the users table and BE-83 adds the notifications table; validate the upgrade on an isolated copy before production deployment.
->
-> **Functional limitation:** the current frontend login and registration pages are prototypes and are not connected to the authentication API. Container compatibility does not constitute end-to-end gameplay validation. No production deployment or database migration is part of this change.
+## Stato dell'integrazione — 5 dicembre 2026
 
-> **Stato del progetto — pubblicazione progressiva** (historical snapshot, 2 December 2026)
->
-> Backend V8.3.3 — Al 2 dicembre 2026 risultano 71/71 task BE chiuse. Il submodule registra il merge `bf4d48c12f75b9d866306988a8e1aeee4fb945af` della [PR backend #103](https://github.com/gruppo-04-wrinklewars/backend/pull/103), con cinque commit funzionali conservati e tree identico al checkout collaudato. Suite locale: 121 JUnit (115 versionati, 6 solo locali), 323/323 richieste nel test di carico, upgrade su PostgreSQL temporaneo riuscito, 17/17 test Node e build Vite del frontend locale separato. [GitHub Actions](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/46785934266): 115/115 JUnit, zero errori, fallimenti o test saltati. Frontend e marketing rimangono ai commit precedentemente registrati; il frontend completo V8.3.3 locale non è ancora integrato. Il gioco completo non è verificabile da questo snapshot. Nessun aggiornamento o collaudo del database di produzione effettuato. Non è una release ufficiale.
+Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuite dal repository principale sono i commit dei submodule registrati, non necessariamente gli ultimi commit dei rispettivi branch main.
+
+| Componente | Commit integrato | Stato |
+| --- | --- | --- |
+| Backend | [`0d57a4a`](https://github.com/gruppo-04-wrinklewars/backend/tree/0d57a4aa2edf70a067eb4dce945e424c65d046e9) | Implementazioni BE-01–83 integrate, eccetto il collaudo finale BE-80; criteri residui BE-78/79 |
+| Frontend | [`5199654`](https://github.com/gruppo-04-wrinklewars/frontend/tree/5199654b6e5c25b6a225757a18e6402dc06b5fb6) | Interfaccia in sviluppo; main del componente ispezionato a `d169fcda6ba6757f9f10faf5500c8c4466bf6449`, non ancora integrato |
+| Marketing | [`c09cb2b`](https://github.com/gruppo-04-wrinklewars/marketing/tree/c09cb2b2a4bc9ca945706c37c639e88b05245564) | Materiali versionati, invariati |
+
+**Backend:** 144/144 JUnit versionati superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47532964547). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
+
+**Frontend e Compose:** la struttura React/Vite è ora alla radice di `frontend/`. Il Compose principale usa Node.js 24 e Nginx con proxy same-origin `/api` e fallback React Router. Il [precedente smoke test BE-72](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions/runs/47375241259) ha verificato avvio, catalogo di 80 carte, proxy, deep link e asset. Non è stato ripetuto con il pin backend attuale. Le pagine di autenticazione del frontend integrato sono prototipi non collegati alle API: non presentare questo snapshot come gioco completo collaudato.
+
+**Attività residue:** [BE-78 #110](https://github.com/gruppo-04-wrinklewars/backend/issues/110) (revisione sorgenti frontend), [BE-79 #111](https://github.com/gruppo-04-wrinklewars/backend/issues/111) (ricerca JavaDoc nel browser), [BE-80 #112](https://github.com/gruppo-04-wrinklewars/backend/issues/112) (regressione finale, frontend, carico, OpenAPI, Compose, verifica upgrade isolato e ZIP). Nessuna migrazione o verifica del database di produzione effettuata.
+
+### Aggiornamenti recenti — BE-72–79 e BE-81–83
+
+- BE-72–76: documentazione Java in inglese per DTO, entità, repository, servizi, motore, controller, configurazione e sicurezza; PR [#113](https://github.com/gruppo-04-wrinklewars/backend/pull/113), [#114](https://github.com/gruppo-04-wrinklewars/backend/pull/114), [#115](https://github.com/gruppo-04-wrinklewars/backend/pull/115), [#116](https://github.com/gruppo-04-wrinklewars/backend/pull/116), [#117](https://github.com/gruppo-04-wrinklewars/backend/pull/117).
+- BE-77: guida ai test e identificatori tecnici in inglese, asserzioni e fixture preservate ([PR #123](https://github.com/gruppo-04-wrinklewars/backend/pull/123)).
+- BE-78/79: documentazione degli strumenti e CI, README e documenti tecnici backend in inglese, generatore JavaDoc; due commit distinti nella [PR #124](https://github.com/gruppo-04-wrinklewars/backend/pull/124). Le versioni delle Actions sono invariate.
+- BE-81: recupero password tramite API HTTPS Resend, disabilitato finché non configurato; token monouso con scadenza di 15 minuti, hash SHA-256, revoca delle sessioni dopo reset. Due colonne nullable nella tabella `users`. Invio reale di email e collegamento frontend non ancora verificati.
+- BE-82: `ChallengeResponse` espone `createdAt` e `acceptedAt` oltre alle date già presenti; stato API `IN_PROGRESS` derivato durante la battaglia, senza introdurre un nuovo stato nel database. BE-81/82: [PR #120](https://github.com/gruppo-04-wrinklewars/backend/pull/120).
+- BE-83: inbox personale persistente per sfide, battaglie, scambi, annunci e manutenzione, con paginazione, conteggio non letti e aggiornamento stato di lettura. Nuova tabella `notifications`; nessuna cancellazione da parte del giocatore né scadenza temporale. Conservazione fino alla cancellazione definitiva dell'account; riferimenti all'attore anonimizzati negli avvisi superstiti. Nessun backfill delle sfide/scambi storici. [PR #122](https://github.com/gruppo-04-wrinklewars/backend/pull/122). Integrazione frontend pendente.
+
+### Risultati storici (non equivalenti al collaudo finale)
+
+La [PR #103](https://github.com/gruppo-04-wrinklewars/backend/pull/103) aveva integrato le BE-01–71; il collaudo della distribuzione locale V8.3.3 comprendeva 121 JUnit (115 versionati e 6 privati), 323/323 richieste nel test di carico, verifica upgrade V8.2.6 su PostgreSQL temporaneo, 17/17 test Node e build del frontend storico separato. Questi risultati non certificano il frontend attuale o lo schema aggiornato BE-81/83. La distribuzione locale originale non è stata pubblicata integralmente.
 
 ### Backoffice avanzato — BE-60–71
 
@@ -79,21 +96,32 @@ wrinkle-wars/
 ├── .gitignore
 ├── .github/
 │   └── workflows/
+│       ├── compose-smoke.yml
 │       └── package.yml
+├── docker/
+│   └── frontend/
+│       ├── Dockerfile
+│       ├── Dockerfile.dockerignore
+│       └── nginx.conf
 ├── backend/                      # submodule Git
 │   └── wrinkle-wars-backend/
 │       ├── pom.xml
 │       ├── mvnw
 │       ├── mvnw.cmd
 │       ├── src/
+│       ├── generate-javadoc.ps1
 │       └── docs/
 ├── frontend/                     # submodule Git
-│   └── wrinkle-wars-frontend/
-│       ├── package.json
-│       ├── package-lock.json
-│       ├── index.html
-│       ├── vite.config.js
-│       └── src/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── eslint.config.js
+│   ├── public/
+│   └── src/
+│       ├── app/
+│       ├── features/
+│       └── shared/
 └── marketing/                    # submodule Git
     └── wrinkle-wars-marketing/
         ├── README.md
@@ -106,7 +134,7 @@ wrinkle-wars/
         └── social-media/
 ```
 
-Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CREDENTIALS.example.txt`, sorgenti e documentazione. Per lo stack completo occorreranno anche `frontend/wrinkle-wars-frontend/Dockerfile`, `frontend/wrinkle-wars-frontend/nginx.conf` e i sorgenti frontend completi.
+Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CREDENTIALS.example.txt`, sorgenti e documentazione. Il Dockerfile frontend e la configurazione Nginx sono forniti da questa repository in `docker/frontend/`; non occorrono Dockerfile nella repository frontend. Il codice React, il lockfile e gli asset sono già presenti nel submodule integrato, ma i flussi applicativi devono ancora essere completati e collaudati.
 
 | Tecnologia | Versione/configurazione |
 | --- | --- |
@@ -114,8 +142,8 @@ Il backend contiene ora `Dockerfile`, `.dockerignore`, `compose.yaml`, `STAFF-CR
 | Build backend | Maven Wrapper; immagine Docker Maven 3.9 con Java 21 |
 | Database | PostgreSQL 17 |
 | Documentazione API | Springdoc OpenAPI 3.2.0 / Swagger UI |
-| Frontend | React 19, Vite 6, npm e lockfile |
-| Build frontend | Node.js 22 nell'immagine Docker originale |
+| Frontend | React 19, React Router 7, Vite 8, ESLint, npm e lockfile |
+| Build frontend | Node.js 24 (`node:24-bookworm-slim`) |
 | Web server frontend | Nginx nella distribuzione Docker |
 | Orchestrazione | Docker Compose v2 |
 | Versionamento | Git, GitHub, Git Submodules |
@@ -163,7 +191,7 @@ Su macOS e Linux i comandi Git e Docker Compose sono equivalenti, usando un moto
 Per avviare Java e React direttamente sul computer servono anche:
 
 - JDK 21, ad esempio [Eclipse Temurin](https://adoptium.net/), con JAVA_HOME e PATH correttamente configurati.
-- Node.js 22 con npm, da [nodejs.org](https://nodejs.org/).
+- Node.js 24 con npm, da [nodejs.org](https://nodejs.org/).
 - PostgreSQL 17 locale oppure un container PostgreSQL dedicato.
 - Maven Wrapper già incluso: non è obbligatoria un'installazione Maven separata.
 
@@ -173,7 +201,7 @@ node --version
 npm --version
 ```
 
-Java deve riportare la versione 21. Se PowerShell blocca lo script npm.ps1, utilizzare `npm.cmd` al posto di `npm`. GitHub CLI (`gh`) è facoltativa e non serve per giocare, compilare o clonare le repository pubbliche.
+Java deve riportare la versione 21 e Node.js la versione 24. Se PowerShell blocca lo script npm.ps1, utilizzare `npm.cmd` al posto di `npm`. GitHub CLI (`gh`) è facoltativa e non serve per giocare, compilare o clonare le repository pubbliche.
 
 ## 3. Scaricare il progetto
 
@@ -248,7 +276,7 @@ Non terminare processi sconosciuti: identificare il servizio e fermarlo solo se 
 
 ## 5. Avvio completo con Docker Desktop
 
-> L'avvio completo richiede il frontend integrato. Il backend già collaudato può essere avviato separatamente, dopo avere preparato il file staff come nella sezione 4.
+> Lo stack integrato è configurato per avviare backend, database e frontend attualmente registrato. L'interfaccia è ancora in sviluppo e l'autenticazione non è collegata alle API; l'avvio dei container non equivale al collaudo del gioco completo. Preparare prima il file staff della sezione 4.
 
 ### Avviare soltanto backend e database (disponibile ora)
 
@@ -260,9 +288,9 @@ docker compose ps
 docker compose logs --tail=100 backend
 ```
 
-Aprire http://localhost:8080/swagger-ui.html e verificare che il catalogo `/api/cards` contenga 80 carte. Attendere l'inizializzazione effettiva dei dati, non soltanto la prima risposta HTTP. Questo comando non costruisce il frontend. In alternativa, dalla cartella `backend/wrinkle-wars-backend` si può usare il Compose del solo backend, ma non avviare contemporaneamente entrambi gli stack sulla stessa porta. La verifica Docker/HTTP è stata eseguita sul Compose backend; il Compose principale aggiornato richiede ancora una verifica integrata.
+Aprire http://localhost:8080/swagger-ui.html e verificare che il catalogo `/api/cards` contenga 80 carte. Attendere l'inizializzazione effettiva dei dati, non soltanto la prima risposta HTTP. Questo comando non costruisce il frontend. In alternativa, dalla cartella `backend/wrinkle-wars-backend` si può usare il Compose del solo backend, ma non avviare contemporaneamente entrambi gli stack sulla stessa porta. Il precedente smoke test del Compose principale è riuscito, ma il nuovo pin backend richiede ancora il collaudo integrato BE-80.
 
-### Avviare il gioco completo (dopo l'integrazione frontend)
+### Avviare lo stack integrato (snapshot di sviluppo)
 
 Non è necessario eseguire prima l'avvio manuale della sezione 8.
 
@@ -421,7 +449,7 @@ npm ci
 npm run dev
 ```
 
-npm ci installa le dipendenze dal lockfile senza aggiornarlo. Non copiare node_modules da altri PC. Vite è configurato sulla porta 5173 e inoltra /api a http://localhost:8080.
+npm ci installa le dipendenze dal lockfile senza aggiornarlo. Non copiare node_modules da altri PC. Vite usa normalmente la porta 5173. Il `vite.config.js` integrato contiene il plugin React ma non un proxy `/api`: l'avvio manuale serve a sviluppare l'interfaccia. Per verificare chiamate same-origin al backend utilizzare il Compose con Nginx; un eventuale proxy Vite va configurato e concordato nel repository frontend, non dato per esistente.
 
 Aprire l'URL mostrato da Vite, normalmente http://localhost:5173. Lasciare il terminale aperto. Le modifiche al codice frontend vengono ricaricate dal server di sviluppo; per fermarlo premere Ctrl+C. Se Vite sceglie una porta alternativa perché 5173 è occupata, risolvere il conflitto oppure usare consapevolmente la porta indicata nel log.
 
@@ -431,7 +459,7 @@ Per compilare la distribuzione:
 npm run build
 ```
 
-L'output viene scritto in dist/. Non versionare dist/ o node_modules/. Per la verifica integrata con le API usare il server Vite oppure il Compose: npm run preview da solo non sostituisce la configurazione del proxy di produzione.
+L'output viene scritto in dist/. Non versionare dist/ o node_modules/. Per la verifica integrata delle API usare il Compose: né il server Vite attuale né npm run preview da solo sostituiscono il proxy Nginx.
 
 ### 8.4 Arresto manuale
 
@@ -458,17 +486,39 @@ Remove-Item Env:DB_URL,Env:DB_USERNAME,Env:DB_PASSWORD,Env:DDL_AUTO -ErrorAction
 | Profilo docker | db:5432/wrinklewars | Connessione sulla rete interna Docker |
 | Profilo https | cookie Secure | Da utilizzare solo con HTTPS effettivo |
 
-Il database Compose è separato da un PostgreSQL installato sul computer: non importa automaticamente dati da installazioni precedenti. La configurazione non introduce nuove migrazioni Flyway. Prima di utilizzare dati storici fare un backup e verificare la compatibilità dello schema.
+Il database Compose è separato da un PostgreSQL installato sul computer: non importa automaticamente dati da installazioni precedenti. Non sono state introdotte migrazioni Flyway. Hibernate usa `ddl-auto=update`; oltre alle modifiche storiche, BE-81 richiede due colonne nullable in `users` e BE-83 crea `notifications`. BE-82 non cambia lo schema delle sfide. Prima di utilizzare dati storici fare un backup verificato e provare l'upgrade su una copia isolata. La verifica di upgrade storica V8.2.6 non copre queste ultime modifiche.
 
 La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e timeout di inattività di 30 minuti. Il profilo https abilita Secure ma non configura certificati o terminazione TLS. Non abilitarlo per l'uso HTTP locale. I controlli delle autorizzazioni sui singoli endpoint sono implementati nel backend; il collaudo HTTP ha verificato, tra l'altro, il rifiuto dell'accesso backoffice a un utente normale.
 
 **Non usare questa configurazione su Internet o in produzione.** Il Compose espone frontend e backend solo su 127.0.0.1; PostgreSQL resta sulla rete interna. Non modificare i binding per renderli pubblici senza una configurazione di sicurezza dedicata. Non inserire password reali, token GitHub, chiavi, dump con dati personali o dati di account nei commit o negli ZIP pubblici.
 
+### Recupero password e notifiche
+
+Il recupero password è disabilitato finché tutte le seguenti variabili non sono configurate nell'ambiente del **backend**:
+
+| Variabile | Significato |
+| --- | --- |
+| `WW_RESET_EMAIL_API_KEY` | Chiave Resend segreta con permessi di invio |
+| `WW_RESET_EMAIL_FROM` | Mittente verificato |
+| `WW_RESET_FRONTEND_ORIGIN` | Origin frontend attendibile, senza percorso, query o frammento |
+
+Il Compose versionato non passa automaticamente queste tre variabili al container. Per abilitarle occorre una configurazione locale autorizzata o le variabili dell'ambiente di hosting; non inserire segreti nei file versionati. Il flusso usa `GET /api/auth/csrf`, `POST /api/auth/forgot-password` e `POST /api/auth/reset-password`. Il link email usa `/nuova-password#token=...`; il frontend deve rimuovere il frammento e conservare il token solo in memoria. La risposta HTTP 202 non garantisce la consegna email. Per il contratto completo consultare [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
+
+| API notifiche | Funzione |
+| --- | --- |
+| `GET /api/notifications?page=0&size=20&unreadOnly=false` | Inbox paginata |
+| `GET /api/notifications/unread-count` | Numero di avvisi non letti |
+| `PATCH /api/notifications/{id}/read` | Segna come letto |
+| `PATCH /api/notifications/{id}/unread` | Segna come non letto |
+| `PATCH /api/notifications/read-all` | Segna tutti come letti |
+
+Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, OpenAPI generato e invio reale delle email restano da verificare.
+
 ## 10. Test e collaudo
 
 ### Test backend su PostgreSQL isolato
 
-Predisporre prima il file staff locale (sezione 4). Il profilo H2 iniziale non è sufficiente per la suite completa. Usare un database PostgreSQL nuovo e sacrificabile. Il collaudo BE-60–71 ha eseguito 121 test senza errori, fallimenti o test saltati; 115 sono versionati (con 20 nuovi test rispetto alla BE-59), mentre i 6 test di `StaffBootstrapCredentialsTest` che contengono password sono disponibili esclusivamente nella distribuzione originale autorizzata e non vanno pubblicati.
+Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **144 JUnit versionati** in 27 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -482,10 +532,10 @@ Ripetere pg_isready se il database non è ancora pronto. Eseguire:
 ```powershell
 $env:WW_ERASURE_DB_TEST = "true"
 $env:WW_BE32_DB_TEST = "true"
-.\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=update" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" test
+.\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=update" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" "-Dww.notifications.scan-ms=3600000" "-Dtest=*,!StaffBootstrapCredentialsTest" test
 ```
 
-La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
+La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, 144 test eseguiti, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
 
 Al termine:
 
@@ -497,14 +547,30 @@ Il container --rm viene eliminato dopo l'arresto. Rimuovere le variabili di abil
 
 ### Test frontend
 
-Quando tutti i sorgenti React e gli asset saranno presenti, dalla cartella frontend:
+Sul frontend definitivo, dopo averne registrato il commit, dalla cartella `frontend/` con Node.js 24:
 
 ```powershell
 npm ci
+npm run lint
 npm run build
 ```
 
-La build deve concludersi senza errori. Controllare anche il funzionamento reale nel browser.
+Il `package.json` del frontend integrato non contiene uno script `test`. Registrare i risultati effettivi di lint, build e degli eventuali test automatizzati disponibili nella revisione finale. I 17 test Node del frontend storico non sono test del frontend attuale. Verificare anche i flussi UI/API nel browser.
+
+### JavaDoc HTML del backend
+
+Con Docker Desktop avviato, dalla radice del progetto:
+
+```powershell
+cd .\backend\wrinkle-wars-backend
+powershell -ExecutionPolicy Bypass -File .\generate-javadoc.ps1
+```
+
+Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0d57a4aa2edf70a067eb4dce945e424c65d046e9/wrinkle-wars-backend/docs/JAVADOC.md).
+
+### Test di carico HTTP
+
+Dalla cartella backend, in un checkout di test isolato con fixture staff sintetica, eseguire `powershell -ExecutionPolicy Bypass -File .\test-load-v8.3.0.ps1` con Docker Desktop attivo. Lo scenario usa un database temporaneo e 2/5/10 worker, per 323 richieste misurate attese; verificare errori, worker falliti, throughput e latenze effettivi. Il risultato storico 323/323 non è il risultato finale BE-80. Non eseguire contro il database di produzione.
 
 ### Collaudo integrato prima di una release
 
@@ -517,6 +583,9 @@ La build deve concludersi senza errori. Controllare anche il funzionamento reale
 - [ ] Catalogo, collezione, acquisti, apertura pacchetti, mazzi, scambi, sfide e storico verificati.
 - [ ] Ricerca per ID e abbinamento automatico verificati via HTTP e browser con due account, anche con destinatario offline; nessuna battaglia prima dell'accettazione.
 - [ ] Profilo, privacy, assistenza e backoffice verificati secondo le funzionalità pubblicate.
+- [ ] Recupero password configurato con autorizzazione, invio reale verificato, reset e revoca sessioni; notifiche e timestamp sfide verificati in UI/API.
+- [ ] OpenAPI aggiornato, ricerca JavaDoc nel browser, revisione tecnica frontend e test di carico eseguiti.
+- [ ] Upgrade BE-81/83 verificato su copia isolata del database, senza intervenire sulla produzione.
 - [ ] Dopo un riavvio normale, dati conservati e seed non duplicato.
 - [ ] ZIP generato dai commit collaudati, estratto e verificato su una cartella pulita.
 - [ ] Nessuna credenziale reale o dato personale incluso negli artefatti pubblici.
@@ -564,7 +633,7 @@ Questa procedura non sovrascrive il database di gioco. Il database di verifica o
 | npm ci fallisce | Controllare Node.js, rete e coerenza package.json/package-lock.json; non cancellare o rigenerare il lockfile per nascondere il problema. |
 | npm.ps1 bloccato | In PowerShell utilizzare npm.cmd ci e npm.cmd run dev. |
 | Errore di import App.jsx o CSS | Verificare che la pubblicazione frontend sia completa e che i nomi dei file rispettino maiuscole/minuscole. |
-| Frontend 502 / API irraggiungibile | Leggere i log del backend e verificare che sia pronto; controllare proxy Vite o Nginx. |
+| Frontend 502 / API irraggiungibile | Leggere i log del backend e verificare che sia pronto; controllare proxy Nginx. Il Vite attuale non configura un proxy API. |
 | HTTP 403 | Verificare sessione, ruolo, token CSRF e cookie; non aggirare la sicurezza. |
 | HTTP 404 | Verificare l'URL e Swagger; l'endpoint potrebbe non esistere o non essere ancora pubblicato. |
 | Swagger non raggiungibile | Controllare http://localhost:8080/swagger-ui.html, /v3/api-docs e i log Spring Boot. |
@@ -628,7 +697,7 @@ Il workflow [Package completo](https://github.com/gruppo-04-wrinklewars/wrinkle-
 5. Scaricare l'artifact **wrinkle-wars-completo**.
 6. Estrarre il file esterno e l'eventuale ZIP interno, verificare i tre componenti e il README.
 
-Un artifact può essere conservato per un periodo limitato e GitHub può richiedere l'accesso al proprio account. Non è una release ufficiale e non implica che il gioco sia completo. Il workflow esegue il packaging, non i test o la build applicativa.
+Un artifact può essere conservato per un periodo limitato e GitHub può richiedere l'accesso al proprio account. Non è una release ufficiale e non implica che il gioco sia completo. Il workflow esegue il packaging, non i test o la build applicativa. Non include `target/javadoc/` o i file staff ignorati: per la consegna finale BE-80 rigenerare JavaDoc e predisporre separatamente i materiali locali autorizzati, senza pubblicare credenziali private.
 
 ### Release ufficiale
 
