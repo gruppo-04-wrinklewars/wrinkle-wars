@@ -6,17 +6,17 @@ Wrinkle Wars è un gioco di carte ambientato nelle Terre Canute. Il progetto com
 
 Questa è la repository di integrazione: permette di scaricare i tre componenti nelle versioni esatte selezionate dal gruppo, avviarli insieme e distribuire un archivio ZIP completo.
 
-## Stato dell'integrazione — 5 dicembre 2026
+## Stato dell'integrazione — 7 dicembre 2026
 
 Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuite dal repository principale sono i commit dei submodule registrati, non necessariamente gli ultimi commit dei rispettivi branch main.
 
 | Componente | Commit integrato | Stato |
 | --- | --- | --- |
-| Backend | [`6450792`](https://github.com/gruppo-04-wrinklewars/backend/tree/64507923109577f0979a2318f39bf73ce47d4f06) | Implementazioni BE-01–83 integrate, eccetto il collaudo finale BE-80; criteri residui BE-78/79 |
+| Backend | [`0b31043`](https://github.com/gruppo-04-wrinklewars/backend/tree/0b310439b49fed0b9b741ca29d3d6db117290dfd) | BE-81 Mailpit, BE-84, BE-86–91, BE-93–95 integrate; BE-85 immagini in attesa, BE-92 non integrata, BE-80 finale da completare |
 | Frontend | [`5199654`](https://github.com/gruppo-04-wrinklewars/frontend/tree/5199654b6e5c25b6a225757a18e6402dc06b5fb6) | Interfaccia in sviluppo; main del componente ispezionato a `d169fcda6ba6757f9f10faf5500c8c4466bf6449`, non ancora integrato |
 | Marketing | [`c09cb2b`](https://github.com/gruppo-04-wrinklewars/marketing/tree/c09cb2b2a4bc9ca945706c37c639e88b05245564) | Materiali versionati, invariati |
 
-**Backend:** 144/144 JUnit versionati superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47541894964). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
+**Backend:** 356/356 JUnit versionati e 8/8 test Python superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47903650006). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
 
 **Consegna locale:** la [PR #125](https://github.com/gruppo-04-wrinklewars/backend/pull/125) include il file originale di bootstrap staff nel backend e nei futuri ZIP dei file versionati. Il collaudo isolato del Compose backend ha verificato 80 carte e 3 account staff; la regressione JUnit e la CI sono riuscite. Le credenziali dimostrative sono pubbliche, non vanno considerate segrete e non sono adatte a un servizio esposto. Non è stato eseguito alcun intervento su Render.
 
@@ -29,7 +29,7 @@ Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuit
 - BE-72–76: documentazione Java in inglese per DTO, entità, repository, servizi, motore, controller, configurazione e sicurezza; PR [#113](https://github.com/gruppo-04-wrinklewars/backend/pull/113), [#114](https://github.com/gruppo-04-wrinklewars/backend/pull/114), [#115](https://github.com/gruppo-04-wrinklewars/backend/pull/115), [#116](https://github.com/gruppo-04-wrinklewars/backend/pull/116), [#117](https://github.com/gruppo-04-wrinklewars/backend/pull/117).
 - BE-77: guida ai test e identificatori tecnici in inglese, asserzioni e fixture preservate ([PR #123](https://github.com/gruppo-04-wrinklewars/backend/pull/123)).
 - BE-78/79: documentazione degli strumenti e CI, README e documenti tecnici backend in inglese, generatore JavaDoc; due commit distinti nella [PR #124](https://github.com/gruppo-04-wrinklewars/backend/pull/124). Le versioni delle Actions sono invariate.
-- BE-81: recupero password tramite API HTTPS Resend, disabilitato finché non configurato; token monouso con scadenza di 15 minuti, hash SHA-256, revoca delle sessioni dopo reset. Due colonne nullable nella tabella `users`. Invio reale di email e collegamento frontend non ancora verificati.
+- BE-81: recupero password locale con Mailpit predefinito in Compose, template HTML e testo, senza account o chiavi; Resend opzionale. Token monouso di 15 minuti, hash SHA-256, revoca delle sessioni dopo reset. Due colonne nullable nella tabella `users`. Collaudo backend Mailpit riuscito nella PR #157; recapito Resend reale e collegamento frontend non collaudati.
 - BE-82: `ChallengeResponse` espone `createdAt` e `acceptedAt` oltre alle date già presenti; stato API `IN_PROGRESS` derivato durante la battaglia, senza introdurre un nuovo stato nel database. BE-81/82: [PR #120](https://github.com/gruppo-04-wrinklewars/backend/pull/120).
 - BE-83: inbox personale persistente per sfide, battaglie, scambi, annunci e manutenzione, con paginazione, conteggio non letti e aggiornamento stato di lettura. Nuova tabella `notifications`; nessuna cancellazione da parte del giocatore né scadenza temporale. Conservazione fino alla cancellazione definitiva dell'account; riferimenti all'attore anonimizzati negli avvisi superstiti. Nessun backfill delle sfide/scambi storici. [PR #122](https://github.com/gruppo-04-wrinklewars/backend/pull/122). Integrazione frontend pendente.
 
@@ -256,24 +256,24 @@ I controlli Test-Path devono restituire True quando tutti i file sono stati pubb
 
 **Se mancano Dockerfile o sorgenti:** verificare di avere estratto lo ZIP completo o inizializzato i submodule. Se i file non sono ancora presenti nei commit registrati, la pubblicazione è incompleta: non creare file sostitutivi arbitrari e non tentare di avviare l'intero gioco.
 
-Verificare che le porte locali 8080 e 5173 non siano occupate da altri processi o da un altro stack Wrinkle Wars.
+Verificare che le porte locali 8080, 5173 e 8025 non siano occupate da altri processi o da un altro stack Wrinkle Wars.
 
 ```powershell
-Get-NetTCPConnection -LocalPort 8080,5173 -State Listen -ErrorAction SilentlyContinue
+Get-NetTCPConnection -LocalPort 8080,5173,8025 -State Listen -ErrorAction SilentlyContinue
 ```
 
 Non terminare processi sconosciuti: identificare il servizio e fermarlo solo se appropriato. Il database del Compose non pubblica la porta 5432 sull'host.
 
 ## 5. Avvio completo con Docker Desktop
 
-> Lo stack integrato è configurato per avviare backend, database e frontend attualmente registrato. L'interfaccia è ancora in sviluppo e l'autenticazione non è collegata alle API; l'avvio dei container non equivale al collaudo del gioco completo. Il file staff è già incluso nel checkout; verificarne la presenza come indicato nella sezione 4.
+> Lo stack integrato è configurato per avviare backend, database, Mailpit e frontend attualmente registrato. L'interfaccia è ancora in sviluppo e l'autenticazione non è collegata alle API; l'avvio dei container non equivale al collaudo del gioco completo. Il file staff è già incluso nel checkout; verificarne la presenza come indicato nella sezione 4.
 
-### Avviare soltanto backend e database (disponibile ora)
+### Avviare soltanto backend, database e Mailpit (disponibile ora)
 
 Dalla radice della repository principale:
 
 ```powershell
-docker compose up --build -d db backend
+docker compose up --build -d db mailpit backend
 docker compose ps
 docker compose logs --tail=100 backend
 ```
@@ -298,7 +298,7 @@ Significato delle opzioni:
 - `--build`: costruisce o ricostruisce le immagini applicative dai sorgenti.
 - `-d`: lascia i servizi in esecuzione in background.
 
-Durante il primo avvio Docker scarica PostgreSQL 17, le immagini di build Java e Node.js e quelle di runtime Java/Nginx; Maven e npm scaricano le dipendenze. La durata dipende dalla connessione e dalle risorse del PC. Il backend originale viene compilato con Maven, mentre il frontend viene compilato con npm ci e npm run build. La build Docker del backend salta i test: eseguirli separatamente come descritto nella sezione 10.
+Durante il primo avvio Docker scarica PostgreSQL 17, Mailpit e le immagini di build Java e Node.js e quelle di runtime Java/Nginx; Maven e npm scaricano le dipendenze. La durata dipende dalla connessione e dalle risorse del PC. Il backend originale viene compilato con Maven, mentre il frontend viene compilato con npm ci e npm run build. La build Docker del backend salta i test: eseguirli separatamente come descritto nella sezione 10.
 
 PostgreSQL viene avviato e controllato tramite healthcheck prima del backend. Il Dockerfile backend originale attiva il profilo Spring `docker`, che usa l'indirizzo interno `db:5432`. Hibernate crea/aggiorna lo schema con ddl-auto=update; il popolamento iniziale carica i dati previsti dal codice, senza duplicarli in un normale secondo avvio riuscito. La versione completa contiene 80 modelli di carta, di cui 65 anziani e 15 consumabili. Il frontend viene servito da Nginx con il proxy verso il backend.
 
@@ -306,10 +306,10 @@ PostgreSQL viene avviato e controllato tramite healthcheck prima del backend. Il
 
 ```powershell
 docker compose ps
-docker compose logs --tail=100 db backend frontend
+docker compose logs --tail=100 db backend frontend mailpit
 ```
 
-I servizi attesi sono `db`, `backend` e `frontend`. Il database deve diventare healthy, i servizi applicativi devono risultare in esecuzione. Il solo stato Up non prova che tutte le API siano pronte: leggere i log del backend fino all'avvio effettivo di Spring Boot e controllare che non ci siano errori bloccanti.
+I servizi attesi sono `db`, `backend`, `frontend` e `mailpit`. Il database deve diventare healthy, i servizi applicativi devono risultare in esecuzione. Il solo stato Up non prova che tutte le API siano pronte: leggere i log del backend fino all'avvio effettivo di Spring Boot e controllare che non ci siano errori bloccanti.
 
 ```powershell
 docker compose logs -f backend
@@ -335,6 +335,7 @@ Risposta attesa: accepting connections.
 | Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) | Documentazione interattiva |
 | OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) | Specifica delle API |
 | PostgreSQL | db:5432 (rete Docker) | Non esposto all'host dal Compose |
+| Mailpit | [http://localhost:8025](http://localhost:8025) | Casella email locale per il recupero password |
 
 Aprire il frontend e, nella versione completa, utilizzare la registrazione o accedere con il proprio account di test. Le funzioni riservate allo staff dipendono dai ruoli e dal completamento dell'onboarding previsto. Le credenziali iniziali dimostrative sono già distribuite nel file staff versionato. Sono pubbliche; non riutilizzarle in ambienti esposti.
 
@@ -480,19 +481,20 @@ Il database Compose è separato da un PostgreSQL installato sul computer: non im
 
 La V8.2.0 prevede protezione CSRF, cookie di sessione HttpOnly e SameSite=Lax e timeout di inattività di 30 minuti. Il profilo https abilita Secure ma non configura certificati o terminazione TLS. Non abilitarlo per l'uso HTTP locale. I controlli delle autorizzazioni sui singoli endpoint sono implementati nel backend; il collaudo HTTP ha verificato, tra l'altro, il rifiuto dell'accesso backoffice a un utente normale.
 
-**Non usare questa configurazione su Internet o in produzione.** Il Compose espone frontend e backend solo su 127.0.0.1; PostgreSQL resta sulla rete interna. Non modificare i binding per renderli pubblici senza una configurazione di sicurezza dedicata. Non inserire password reali, token GitHub, chiavi, dump con dati personali o dati di account nei commit o negli ZIP pubblici.
+**Non usare questa configurazione su Internet o in produzione.** Il Compose espone frontend, backend e Mailpit solo su 127.0.0.1; PostgreSQL resta sulla rete interna. Non modificare i binding per renderli pubblici senza una configurazione di sicurezza dedicata. Non inserire password reali, token GitHub, chiavi, dump con dati personali o dati di account nei commit o negli ZIP pubblici.
 
 ### Recupero password e notifiche
 
-Il recupero password è disabilitato finché tutte le seguenti variabili non sono configurate nell'ambiente del **backend**:
+Con Docker Compose il recupero password usa **Mailpit** per impostazione predefinita. Non occorrono account, domini, chiavi API o file `.env`. Le email di recupero vengono catturate nella casella locale [http://localhost:8025](http://localhost:8025), non spedite alle caselle reali. Usare soltanto account sintetici: chi accede alla casella locale può leggere i link di recupero. Non esporla in rete. I messaggi scadono dopo un'ora e i token dopo 15 minuti.
 
-| Variabile | Significato |
-| --- | --- |
-| `WW_RESET_EMAIL_API_KEY` | Chiave Resend segreta con permessi di invio |
-| `WW_RESET_EMAIL_FROM` | Mittente verificato |
-| `WW_RESET_FRONTEND_ORIGIN` | Origin frontend attendibile, senza percorso, query o frammento |
+1. Avviare `docker compose up --build -d`.
+2. Registrare un account di test e richiedere il recupero tramite `POST /api/auth/forgot-password`, con token CSRF ottenuto da `GET /api/auth/csrf` e cookie della stessa sessione.
+3. Aprire Mailpit, individuare il messaggio del destinatario e leggere il link del template HTML. Il pulsante e il link alternativo puntano a `http://localhost:5173/nuova-password#token=...`.
+4. Fino al collegamento della pagina frontend, usare Swagger o un client HTTP per inviare il token e `newPassword` a `POST /api/auth/reset-password` con CSRF. Verificare che il vecchio accesso sia revocato e che il nuovo login funzioni. Non condividere token o screenshot della casella.
 
-Il Compose versionato non passa automaticamente queste tre variabili al container. Per abilitarle occorre una configurazione locale autorizzata o le variabili dell'ambiente di hosting; non inserire segreti nei file versionati. Il flusso usa `GET /api/auth/csrf`, `POST /api/auth/forgot-password` e `POST /api/auth/reset-password`. Il link email usa `/nuova-password#token=...`; il frontend deve rimuovere il frammento e conservare il token solo in memoria. La risposta HTTP 202 non garantisce la consegna email. Per il contratto completo consultare [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
+La risposta HTTP 202 alla richiesta di recupero è generica e non garantisce la consegna. L'interfaccia definitiva deve leggere il token dal frammento URL, rimuoverlo dall'indirizzo e mantenerlo solo in memoria. Mailpit non dimostra l'invio a un indirizzo email reale.
+
+Per l'eventuale uso di Resend, copiare `.env.example` in `.env` nella radice e impostare `WW_RESET_EMAIL_PROVIDER=resend`, `WW_RESET_EMAIL_API_KEY`, `WW_RESET_EMAIL_FROM` e `WW_RESET_FRONTEND_ORIGIN`. Non versionare la chiave reale. Resend richiede un dominio mittente verificato per destinatari arbitrari. Fuori da Compose il provider resta Resend, disabilitato senza configurazione. Il contratto completo è in [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
 
 | API notifiche | Funzione |
 | --- | --- |
@@ -502,13 +504,13 @@ Il Compose versionato non passa automaticamente queste tre variabili al containe
 | `PATCH /api/notifications/{id}/unread` | Segna come non letto |
 | `PATCH /api/notifications/read-all` | Segna tutti come letti |
 
-Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, OpenAPI generato e invio reale delle email restano da verificare.
+Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, verifica finale OpenAPI e recapito Resend reale restano da verificare.
 
 ## 10. Test e collaudo
 
 ### Test backend su PostgreSQL isolato
 
-Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **144 JUnit versionati** in 27 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
+Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **356 JUnit versionati** in 46 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -525,7 +527,7 @@ $env:WW_BE32_DB_TEST = "true"
 .\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=update" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" "-Dww.notifications.scan-ms=3600000" "-Dtest=*,!StaffBootstrapCredentialsTest" test
 ```
 
-La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, 144 test eseguiti, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
+La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, 356 test eseguiti, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
 
 Al termine:
 
@@ -556,24 +558,24 @@ cd .\backend\wrinkle-wars-backend
 powershell -ExecutionPolicy Bypass -File .\generate-javadoc.ps1
 ```
 
-Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/64507923109577f0979a2318f39bf73ce47d4f06/wrinkle-wars-backend/docs/JAVADOC.md).
+Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/JAVADOC.md).
 
 ### Test di carico HTTP
 
-Dalla cartella backend, in un checkout di test isolato con fixture staff sintetica, eseguire `powershell -ExecutionPolicy Bypass -File .\test-load-v8.3.0.ps1` con Docker Desktop attivo. Lo scenario usa un database temporaneo e 2/5/10 worker, per 323 richieste misurate attese; verificare errori, worker falliti, throughput e latenze effettivi. Il risultato storico 323/323 non è il risultato finale BE-80. Non eseguire contro il database di produzione.
+Dalla cartella backend, in un checkout di test isolato con fixture staff sintetica, eseguire `powershell -ExecutionPolicy Bypass -File .\test-load-v8.3.0.ps1` con Docker Desktop attivo. Lo scenario usa un database temporaneo e 2/5/10 worker, per 306 richieste misurate attese e 18 richieste smoke scambi; verificare errori, worker falliti, throughput e latenze effettivi. Il risultato storico 323/323 non è il risultato finale BE-80. Non eseguire contro il database di produzione.
 
 ### Collaudo integrato prima di una release
 
 - [ ] I tre submodule sono presenti e puntano ai commit da distribuire.
 - [ ] Build e test backend eseguiti; test PostgreSQL su database separato.
 - [ ] Installazione npm e build frontend concluse.
-- [ ] Docker Compose avvia i tre servizi e il database risulta healthy.
+- [ ] Docker Compose avvia i quattro servizi e il database risulta healthy.
 - [ ] Home, asset e Swagger raggiungibili; nessun errore bloccante nei log.
 - [ ] Registrazione, login, logout e autorizzazioni verificati nella versione completa.
 - [ ] Catalogo, collezione, acquisti, apertura pacchetti, mazzi, scambi, sfide e storico verificati.
 - [ ] Ricerca per ID e abbinamento automatico verificati via HTTP e browser con due account, anche con destinatario offline; nessuna battaglia prima dell'accettazione.
 - [ ] Profilo, privacy, assistenza e backoffice verificati secondo le funzionalità pubblicate.
-- [ ] Recupero password configurato con autorizzazione, invio reale verificato, reset e revoca sessioni; notifiche e timestamp sfide verificati in UI/API.
+- [ ] Recupero password locale Mailpit, reset e revoca sessioni verificati; notifiche e timestamp sfide verificati in UI/API. Recapito Resend reale non richiesto per la consegna locale.
 - [ ] OpenAPI aggiornato, ricerca JavaDoc nel browser, revisione tecnica frontend e test di carico eseguiti.
 - [ ] Upgrade BE-81/83 verificato su copia isolata del database, senza intervenire sulla produzione.
 - [ ] Dopo un riavvio normale, dati conservati e seed non duplicato.
@@ -616,7 +618,7 @@ Questa procedura non sovrascrive il database di gioco. Il database di verifica o
 | Cannot connect to Docker daemon | Aprire Docker Desktop, attendere il motore e provare docker info. |
 | no configuration file provided | Entrare nella cartella che contiene docker-compose.yml. |
 | Dockerfile not found | Verificare submodule e file; se la task non è pubblicata, attendere uno snapshot completo. |
-| Porta already allocated / address already in use | Identificare chi usa 8080 o 5173; fermare l'altro stack oppure adattare il mapping host e gli URL. |
+| Porta already allocated / address already in use | Identificare chi usa 8080, 5173 o 8025; fermare l'altro stack oppure adattare il mapping host e gli URL. |
 | Database unhealthy / connection refused | Controllare docker compose logs db e pg_isready; verificare nome host e credenziali. Nel Compose usare db, non localhost. |
 | Password authentication failed | Verificare le credenziali del database effettivamente usato. Cambiare l'ambiente di un container già inizializzato non cambia automaticamente la password salvata nel volume. |
 | Maven non scarica dipendenze | Controllare connessione, proxy e log; verificare Java 21 e il wrapper. Non modificare le versioni del POM casualmente. |
