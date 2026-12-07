@@ -700,3 +700,7 @@ Prima di qualsiasi pubblicazione verificare i materiali autorizzati e il contenu
 ---
 
 **Riferimenti:** [Organizzazione GitHub](https://github.com/gruppo-04-wrinklewars) · [Project Wrinkle Wars](https://github.com/orgs/gruppo-04-wrinklewars/projects/2) · [Docker Desktop](https://www.docker.com/products/docker-desktop/) · [Documentazione Docker Compose](https://docs.docker.com/compose/) · [Documentazione Git Submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules)
+
+### BE-97: Multipart request limits
+
+The integrated Nginx proxy accepts multipart request bodies up to 12 MiB, matching the backend request limit. The backend still enforces a 10 MiB catalog image file limit and a separate 2 MiB avatar limit. Nginx rejects larger request bodies with HTTP 413 before forwarding them; backend validation and permissions remain authoritative for requests within the proxy limit. The Compose smoke test uses synthetic PNGs and accounts to check a valid upload above 3 MiB, persisted bytes, ETag, both multipart limits, format and dimension validation, CSRF, staff permissions and the avatar limit. It does not change any component revision or prove frontend UI/API integration.

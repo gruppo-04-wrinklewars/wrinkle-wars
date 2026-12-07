@@ -86,6 +86,14 @@ jobs:
             node:24-bookworm-slim node /smoke/password-reset-mailpit.mjs
           curl -fsS --max-time 10 http://127.0.0.1:5173/nuova-password > "$RUNNER_TEMP/ww-reset-route.html"
           cmp "$RUNNER_TEMP/ww-home.html" "$RUNNER_TEMP/ww-reset-route.html"
+      - name: Verify multipart limits through Nginx
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" \
+            -v "$PWD/docker/frontend/multipart-smoke.mjs:/smoke.mjs:ro" \
+            -v "$PWD/backend/wrinkle-wars-backend/STAFF-CREDENTIALS.txt:/staff.txt:ro" \
+            node:24-bookworm-slim node /smoke.mjs fixed
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --tail=100
