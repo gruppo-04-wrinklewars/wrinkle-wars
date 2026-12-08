@@ -6,21 +6,21 @@ Wrinkle Wars è un gioco di carte ambientato nelle Terre Canute. Il progetto com
 
 Questa è la repository di integrazione: permette di scaricare i tre componenti nelle versioni esatte selezionate dal gruppo, avviarli insieme e distribuire un archivio ZIP completo.
 
-## Stato dell'integrazione — 7 dicembre 2026
+## Stato dell'integrazione — 8 dicembre 2026
 
 Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuite dal repository principale sono i commit dei submodule registrati, non necessariamente gli ultimi commit dei rispettivi branch main.
 
 | Componente | Commit integrato | Stato |
 | --- | --- | --- |
-| Backend | [`0b31043`](https://github.com/gruppo-04-wrinklewars/backend/tree/0b310439b49fed0b9b741ca29d3d6db117290dfd) | BE-81 Mailpit, BE-84, BE-86–91, BE-93–95 integrate; BE-85 immagini in attesa, BE-92 non integrata, BE-80 finale da completare |
+| Backend | [`737dad7`](https://github.com/gruppo-04-wrinklewars/backend/tree/737dad743c057de46e352d467062927b71e83cd9) | BE-81 Mailpit, BE-84, BE-86–91, BE-93–96, BE-98A backend e BE-98B integrate; BE-85 immagini in attesa, BE-92 non integrata, BE-80 finale da completare |
 | Frontend | [`5199654`](https://github.com/gruppo-04-wrinklewars/frontend/tree/5199654b6e5c25b6a225757a18e6402dc06b5fb6) | Interfaccia in sviluppo; main del componente ispezionato a `d169fcda6ba6757f9f10faf5500c8c4466bf6449`, non ancora integrato |
 | Marketing | [`c09cb2b`](https://github.com/gruppo-04-wrinklewars/marketing/tree/c09cb2b2a4bc9ca945706c37c639e88b05245564) | Materiali versionati, invariati |
 
-**Backend:** 356/356 JUnit versionati e 8/8 test Python superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47903650006). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
+**Backend:** 388/388 JUnit versionati e 8/8 test Python superati su PostgreSQL isolato, nessun errore, fallimento o test saltato; [ultima CI riuscita](https://github.com/gruppo-04-wrinklewars/backend/actions/runs/47951742060). JavaDoc HTML generato con Java 21 e Maven Javadoc Plugin 3.11.2, zero righe warning; indice, sette collegamenti alle classi e asset di ricerca verificati automaticamente. Ricerca interattiva nel browser ancora da confermare.
 
 **Consegna locale:** la [PR #125](https://github.com/gruppo-04-wrinklewars/backend/pull/125) include il file originale di bootstrap staff nel backend e nei futuri ZIP dei file versionati. Il collaudo isolato del Compose backend ha verificato 80 carte e 3 account staff; la regressione JUnit e la CI sono riuscite. Le credenziali dimostrative sono pubbliche, non vanno considerate segrete e non sono adatte a un servizio esposto. Non è stato eseguito alcun intervento su Render.
 
-**Frontend e Compose:** la struttura React/Vite è ora alla radice di `frontend/`. Il Compose principale usa Node.js 24 e Nginx con proxy same-origin `/api` e fallback React Router. Il [precedente smoke test BE-72](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions/runs/47375241259) ha verificato avvio, catalogo di 80 carte, proxy, deep link e asset. Non è stato ripetuto con il pin backend attuale. Le pagine di autenticazione del frontend integrato sono prototipi non collegati alle API: non presentare questo snapshot come gioco completo collaudato.
+**Frontend e Compose:** la struttura React/Vite è ora alla radice di `frontend/`. Il Compose principale usa Node.js 24 e Nginx con proxy same-origin `/api` e fallback React Router. Il [precedente smoke test BE-72](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions/runs/47375241259) ha verificato avvio, catalogo di 80 carte, proxy, deep link e asset. Il workflow Compose include inoltre i controlli BE-97 e BE-98A/98B; verificare il risultato della CI di questo snapshot prima della distribuzione. Le pagine di autenticazione del frontend integrato sono prototipi non collegati alle API: non presentare questo snapshot come gioco completo collaudato.
 
 **Attività residue:** [BE-78 #110](https://github.com/gruppo-04-wrinklewars/backend/issues/110) (revisione sorgenti frontend), [BE-79 #111](https://github.com/gruppo-04-wrinklewars/backend/issues/111) (ricerca JavaDoc nel browser), [BE-80 #112](https://github.com/gruppo-04-wrinklewars/backend/issues/112) (regressione finale, frontend, carico, OpenAPI, Compose, verifica upgrade isolato e ZIP). Nessuna migrazione o verifica del database di produzione effettuata.
 
@@ -494,7 +494,7 @@ Con Docker Compose il recupero password usa **Mailpit** per impostazione predefi
 
 La risposta HTTP 202 alla richiesta di recupero è generica e non garantisce la consegna. L'interfaccia definitiva deve leggere il token dal frammento URL, rimuoverlo dall'indirizzo e mantenerlo solo in memoria. Mailpit non dimostra l'invio a un indirizzo email reale.
 
-Per l'eventuale uso di Resend, copiare `.env.example` in `.env` nella radice e impostare `WW_RESET_EMAIL_PROVIDER=resend`, `WW_RESET_EMAIL_API_KEY`, `WW_RESET_EMAIL_FROM` e `WW_RESET_FRONTEND_ORIGIN`. Non versionare la chiave reale. Resend richiede un dominio mittente verificato per destinatari arbitrari. Fuori da Compose il provider resta Resend, disabilitato senza configurazione. Il contratto completo è in [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
+Per l'eventuale uso di Resend, copiare `.env.example` in `.env` nella radice e impostare `WW_RESET_EMAIL_PROVIDER=resend`, `WW_RESET_EMAIL_API_KEY`, `WW_RESET_EMAIL_FROM` e `WW_RESET_FRONTEND_ORIGIN`. Non versionare la chiave reale. Resend richiede un dominio mittente verificato per destinatari arbitrari. Fuori da Compose il provider resta Resend, disabilitato senza configurazione. Il contratto completo è in [PASSWORD-RESET.md](https://github.com/gruppo-04-wrinklewars/backend/blob/737dad743c057de46e352d467062927b71e83cd9/wrinkle-wars-backend/docs/PASSWORD-RESET.md).
 
 | API notifiche | Funzione |
 | --- | --- |
@@ -504,13 +504,13 @@ Per l'eventuale uso di Resend, copiare `.env.example` in `.env` nella radice e i
 | `PATCH /api/notifications/{id}/unread` | Segna come non letto |
 | `PATCH /api/notifications/read-all` | Segna tutti come letti |
 
-Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, verifica finale OpenAPI e recapito Resend reale restano da verificare.
+Le API richiedono sessione autenticata; le PATCH richiedono CSRF. Non esiste un endpoint DELETE per il giocatore. Il frontend può aggiornare il conteggio tramite polling. Consultare [NOTIFICATIONS.md](https://github.com/gruppo-04-wrinklewars/backend/blob/737dad743c057de46e352d467062927b71e83cd9/wrinkle-wars-backend/docs/NOTIFICATIONS.md). Il backend è collaudato con JUnit; collegamento UI, verifica finale OpenAPI e recapito Resend reale restano da verificare.
 
 ## 10. Test e collaudo
 
 ### Test backend su PostgreSQL isolato
 
-Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **356 JUnit versionati** in 46 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
+Usare un checkout dedicato con credenziali staff sintetiche e un database PostgreSQL nuovo e sacrificabile; non riutilizzare credenziali reali o il database del gioco. Il profilo H2 iniziale non è sufficiente per la suite completa. La suite corrente comprende **388 JUnit versionati** in 48 classi, compresi recupero password, timestamp sfide e notifiche. I sei test privati di `StaffBootstrapCredentialsTest` restano esclusi dal collaudo condiviso. Consultare [TESTING.md](https://github.com/gruppo-04-wrinklewars/backend/blob/737dad743c057de46e352d467062927b71e83cd9/wrinkle-wars-backend/docs/TESTING.md) e il workflow backend `backend/.github/workflows/backend-tests.yml` per l'esecuzione CI-equivalente. Il runner storico `test-v8.3.3-backend.ps1` richiede ancora 121 test e non va usato come criterio della regressione attuale.
 
 Aprire PowerShell nella cartella backend e creare un database temporaneo, con porta 55432 per evitare conflitti con il database di sviluppo:
 
@@ -527,7 +527,7 @@ $env:WW_BE32_DB_TEST = "true"
 .\mvnw.cmd -B clean "-Dspring.datasource.url=jdbc:postgresql://localhost:55432/wrinklewars_test" "-Dspring.datasource.username=postgres" "-Dspring.datasource.password=postgres" "-Dspring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect" "-Dspring.jpa.hibernate.ddl-auto=update" "-Dspring.jpa.properties.hibernate.hbm2ddl.halt_on_error=true" "-Dww.notifications.scan-ms=3600000" "-Dtest=*,!StaffBootstrapCredentialsTest" test
 ```
 
-La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, 356 test eseguiti, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
+La suite include test di cancellazione account e concorrenza che modificano i dati: eseguirla esclusivamente sul database temporaneo appena predisposto. Verificare BUILD SUCCESS, 388 test eseguiti, zero errori, zero fallimenti e zero test saltati. I report Maven sono in target/surefire-reports/.
 
 Al termine:
 
@@ -558,7 +558,7 @@ cd .\backend\wrinkle-wars-backend
 powershell -ExecutionPolicy Bypass -File .\generate-javadoc.ps1
 ```
 
-Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/0b310439b49fed0b9b741ca29d3d6db117290dfd/wrinkle-wars-backend/docs/JAVADOC.md).
+Il generatore usa Maven Javadoc Plugin 3.11.2 e Java 21 in UTF-8, locale inglese, senza avviare il database o usare le credenziali staff. L'output è `target/javadoc/index.html`; il log è `target/javadoc-maven.log`. Aprire il file HTML in Chrome o Edge (oppure trascinarlo nella finestra del browser). Verificare indice, package, classi e ricerca. L'HTML generato non è versionato e va rigenerato dalla revisione definitiva per la consegna autorizzata. Vedere [JAVADOC.md](https://github.com/gruppo-04-wrinklewars/backend/blob/737dad743c057de46e352d467062927b71e83cd9/wrinkle-wars-backend/docs/JAVADOC.md).
 
 ### Test di carico HTTP
 
@@ -704,3 +704,9 @@ Prima di qualsiasi pubblicazione verificare i materiali autorizzati e il contenu
 ### BE-97: Multipart request limits
 
 The integrated Nginx proxy accepts multipart request bodies up to 12 MiB, matching the backend request limit. The backend still enforces a 10 MiB catalog image file limit and a separate 2 MiB avatar limit. Nginx rejects larger request bodies with HTTP 413 before forwarding them; backend validation and permissions remain authoritative for requests within the proxy limit. The Compose smoke test uses synthetic PNGs and accounts to check a valid upload above 3 MiB, persisted bytes, ETag, both multipart limits, format and dimension validation, CSRF, staff permissions and the avatar limit. It does not change any component revision or prove frontend UI/API integration.
+
+### BE-98A: Trusted proxy for password recovery
+
+The integrated backend trusts only the reserved Nginx peer `172.30.98.2` on the dedicated internal `proxy_net` (`172.30.98.0/28`). The backend is assigned `172.30.98.3`; the `backend-proxy` DNS alias is scoped to this network. Dynamic allocation is restricted to `172.30.98.8/29`. Nginx overwrites `X-WW-Client-IP` with its immediate connection peer. Direct backend connections ignore forwarded IP headers. The existing five recovery requests and twenty reset attempts per ten minutes are unchanged; these are per network address, not per person. Do not attach untrusted containers to the proxy network or trust a shared NAT address. The local Compose stack can conflict with another stack using this fixed subnet; stop the conflicting stack only if authorized, or coordinate an alternative non-overlapping subnet, both static addresses and the trusted-proxy setting together. Do not delete other Docker networks or volumes. This local configuration does not establish a trust chain for Render or another external reverse proxy.
+
+The Compose workflow checks independent clients, forged headers, direct/proxy cross-route limits, support identity and PostgreSQL ownership, Mailpit and multipart regression. The frontend and marketing pins remain unchanged. The frontend still requires UI/API wiring and final browser acceptance; a green Compose smoke test is not a full release certification.

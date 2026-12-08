@@ -76,6 +76,25 @@ jobs:
                   assert response.status == 200 and len(response.read()) > 0
           print("PASS: 80 cards, matching API proxy, SPA deep link and built assets")
           PY
+      - name: Verify trusted proxy recovery limits and support identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          for client in direct-a direct-b proxy-a proxy-b; do
+            docker run --rm -d --name "${COMPOSE_PROJECT_NAME}-${client}" \
+              --network "${COMPOSE_PROJECT_NAME}_default" \
+              -v "$PWD/docker/frontend/recovery-smoke.mjs:/smoke.mjs:ro" \
+              node:24-bookworm-slim sleep 1800 >/dev/null
+          done
+          docker exec "${COMPOSE_PROJECT_NAME}-direct-a" node /smoke.mjs a DIRECT
+          docker exec "${COMPOSE_PROJECT_NAME}-direct-b" node /smoke.mjs b DIRECT
+          docker exec "${COMPOSE_PROJECT_NAME}-proxy-a" node /smoke.mjs a PROXY
+          docker exec "${COMPOSE_PROJECT_NAME}-proxy-b" node /smoke.mjs b PROXY
+          echo 'BE-98A PROXY AND DIRECT RATE SUCCESS'
+          docker exec "${COMPOSE_PROJECT_NAME}-proxy-b" node /smoke.mjs support
+          owners=$(docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d wrinklewars -Atc "SELECT count(*) = 6 AND count(user_id) = 4 AND count(DISTINCT user_id) = 1 AND count(*) FILTER (WHERE subject IN ('BE98 guest','BE98 revoked cookie') AND user_id IS NULL) = 2 AND count(*) FILTER (WHERE subject IN ('BE98 authenticated','BE98 remembered without fields','BE98 remembered with fields','BE98 restored first') AND user_id IS NOT NULL AND name LIKE 'be98_owner_%' AND email = name || '@example.org') = 4 FROM support_messages WHERE subject LIKE 'BE98 %';")
+          test "$owners" = t
+          echo 'BE-98B POSTGRESQL OWNERSHIP SUCCESS'
       - name: Verify local recovery with Mailpit
         shell: bash
         run: |
@@ -100,5 +119,12 @@ jobs:
       - name: Remove isolated containers and database
         if: always()
         run: |
-          docker compose down --volumes --remove-orphans
+          cleanup_failed=0
+          for client in direct-a direct-b proxy-a proxy-b; do
+            if docker container inspect "${COMPOSE_PROJECT_NAME}-${client}" >/dev/null 2>&1; then
+              docker rm -f "${COMPOSE_PROJECT_NAME}-${client}" || cleanup_failed=1
+            fi
+          done
+          docker compose down --volumes --remove-orphans || cleanup_failed=1
           rm -f backend/wrinkle-wars-backend/STAFF-CREDENTIALS.txt
+          test "$cleanup_failed" = 0

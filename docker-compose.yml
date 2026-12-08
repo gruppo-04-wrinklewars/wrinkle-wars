@@ -22,7 +22,14 @@ services:
       - "127.0.0.1:8025:8025"
   backend:
     build: ./backend/wrinkle-wars-backend
+    networks:
+      default: {}
+      proxy_net:
+        ipv4_address: 172.30.98.3
+        aliases:
+          - backend-proxy
     environment:
+      WW_RESET_TRUSTED_PROXY: "172.30.98.2"
       WW_RESET_EMAIL_PROVIDER: ${WW_RESET_EMAIL_PROVIDER:-mailpit}
       WW_RESET_EMAIL_API_KEY: ${WW_RESET_EMAIL_API_KEY:-}
       WW_RESET_EMAIL_FROM: ${WW_RESET_EMAIL_FROM:-}
@@ -45,9 +52,22 @@ services:
     build:
       context: .
       dockerfile: docker/frontend/Dockerfile
+    networks:
+      default: {}
+      proxy_net:
+        ipv4_address: 172.30.98.2
     depends_on:
       - backend
     ports:
       - "127.0.0.1:5173:80"
+networks:
+  default: {}
+  proxy_net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.98.0/28
+          gateway: 172.30.98.1
+          ip_range: 172.30.98.8/29
 volumes:
   wrinklewars-data:
