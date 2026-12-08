@@ -105,6 +105,18 @@ jobs:
             node:24-bookworm-slim node /smoke/password-reset-mailpit.mjs
           curl -fsS --max-time 10 http://127.0.0.1:5173/nuova-password > "$RUNNER_TEMP/ww-reset-route.html"
           cmp "$RUNNER_TEMP/ww-home.html" "$RUNNER_TEMP/ww-reset-route.html"
+      - name: Verify daily access calendar through Nginx
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" \
+            -v "$PWD/docker/frontend/daily-access-smoke.mjs:/smoke.mjs:ro" \
+            node:24-bookworm-slim node /smoke.mjs
+          attendance=$(docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d wrinklewars -Atc "SELECT count(*) = 1 AND count(*) FILTER (WHERE a.access_date = (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Rome')::date AND u.daily_streak = 1 AND u.credit_balance = 0) = 1 FROM user_daily_access a JOIN users u ON u.id = a.user_id WHERE u.username LIKE 'be99_smoke_%';")
+          test "$attendance" = t
+          artwork=$(docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d wrinklewars -Atc "SELECT (SELECT count(*) FROM card_images) = 65 AND (SELECT count(*) FROM pack_images) = 4;")
+          test "$artwork" = t
+          echo 'BE-99 POSTGRESQL ATTENDANCE AND ARTWORK SUCCESS'
       - name: Verify multipart limits through Nginx
         shell: bash
         run: |
