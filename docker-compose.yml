@@ -30,6 +30,7 @@ services:
           - backend-proxy
     environment:
       WW_RESET_TRUSTED_PROXY: "172.30.98.2"
+      WW_DEMO_FIXED_STAFF: ${WW_DEMO_FIXED_STAFF:-false}
       WW_RESET_EMAIL_PROVIDER: ${WW_RESET_EMAIL_PROVIDER:-mailpit}
       WW_RESET_EMAIL_API_KEY: ${WW_RESET_EMAIL_API_KEY:-}
       WW_RESET_EMAIL_FROM: ${WW_RESET_EMAIL_FROM:-}
