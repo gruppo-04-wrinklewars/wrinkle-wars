@@ -305,7 +305,13 @@ Non è necessario eseguire prima l'avvio manuale della sezione 8.
 
 1. Avviare Docker Desktop.
 2. Aprire PowerShell nella cartella `wrinkle-wars`.
-3. Eseguire il comando seguente.
+3. Eseguire il launcher Windows PowerShell, incluso nel repository e nello ZIP completo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\avvia-wrinkle-wars.ps1
+```
+
+Il launcher avvia `docker compose up -d --build`, verifica la raggiungibilità HTTP e mostra nel terminale, in quest'ordine: Gioco, Swagger, Mailpit e Accesso Backoffice. Segnala i servizi non ancora raggiungibili; non ferma i container, non cancella volumi e non cambia credenziali o impostazioni. La raggiungibilità HTTP non sostituisce un collaudo funzionale. Su altri sistemi, oppure per l'avvio diretto senza il riepilogo dei link, usare:
 
 ```powershell
 docker compose up --build -d
@@ -349,12 +355,13 @@ Risposta attesa: accepting connections.
 | Servizio | Indirizzo locale | Note |
 | --- | --- | --- |
 | Gioco / frontend | [http://localhost:5173](http://localhost:5173) | Interfaccia nel browser |
+| Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) | Documentazione interattiva |
+| Mailpit | [http://localhost:8025](http://localhost:8025) | Casella email locale per il recupero password |
+| Accesso Backoffice | [http://localhost:5173/backoffice](http://localhost:5173/backoffice) | Accesso riservato allo staff |
 | Backend | http://localhost:8080 | Server Spring Boot |
 | API REST | http://localhost:8080/api | Prefisso degli endpoint, non necessariamente una pagina |
-| Swagger UI | [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) | Documentazione interattiva |
 | OpenAPI JSON | [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs) | Specifica delle API |
 | PostgreSQL | db:5432 (rete Docker) | Non esposto all'host dal Compose |
-| Mailpit | [http://localhost:8025](http://localhost:8025) | Casella email locale per il recupero password |
 
 Aprire il frontend e, nella versione completa, utilizzare la registrazione o accedere con il proprio account di test. Le funzioni riservate allo staff dipendono dai ruoli e dal completamento dell'onboarding previsto. Le credenziali iniziali dimostrative sono già distribuite nel file staff versionato. Sono pubbliche; non riutilizzarle in ambienti esposti.
 
