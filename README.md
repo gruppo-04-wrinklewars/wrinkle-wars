@@ -11,12 +11,12 @@ Questa è la repository di integrazione: permette di scaricare i tre componenti 
 | Componente | Revisione integrata |
 | --- | --- |
 | Backend | `f4b12752b6278fbef241c626a1328435c2c375da` (baseline funzionale `f6b2f5b`) |
-| Frontend | `62e02eea9ce4a30655e842f0587358725d441f82` |
-| Marketing | `c09cb2b2a4bc9ca945706c37c639e88b05245564` |
+| Frontend | `38e59393fbec43c3f34fd5158edf50d5b097b5d2` |
+| Marketing | `d55251c3cae2ee93a526b874d06189e6ab0553f2` |
 
 Il puntatore backend incorpora le sole modifiche documentali BE-80 successive al collaudo funzionale. La baseline ha superato 404 test JUnit, 8 test Python, 306 richieste di carico e 18 richieste smoke scambi. Il workflow Compose integrato e i 24 controlli di integrazione frontend sono documentati nel README backend. I materiali aggiuntivi BE-80 comprendono 43 tabelle, 74 chiavi esterne, 69 immagini, 104 operazioni API e 657 file verificati con SHA-256. I due dump provengono esclusivamente da un database iniziale isolato con tre account staff dimostrativi, non da produzione. I dati e le credenziali dimostrative sono pubblici e non sono adatti a un servizio esposto.
 
-La release tecnica `backend-materials-f4b1275` conserva il solo archivio dei materiali. Il workflow `Package completo` scarica e verifica l'asset selezionato da `delivery/backend-materials.json`, controlla la revisione del backend e integra i file nello ZIP finale. Una mancanza o una difformita' blocca il packaging; non viene pubblicato uno ZIP parziale. Le revisioni frontend e marketing non cambiano con questo aggiornamento. La consegna complessiva richiede anche i materiali di competenza degli altri componenti.
+La release tecnica `backend-materials-f4b1275` conserva il solo archivio dei materiali. Il workflow `Package completo` scarica e verifica l'asset selezionato da `delivery/backend-materials.json`, controlla la revisione del backend e integra i file nello ZIP finale. Una mancanza o una difformita' blocca il packaging; non viene pubblicato uno ZIP parziale. I puntatori frontend e marketing sono aggiornati alle revisioni riportate nella tabella. I 24 controlli di integrazione precedenti si riferiscono al frontend `62e02ee`; la revisione aggiornata richiede un nuovo collaudo Compose e una nuova esecuzione del packaging. Il repository marketing comprende il dossier di progetto, la strategia digitale, le grafiche e i materiali promozionali. Verificare anche la completezza della documentazione frontend e della presentazione finale.
 
 Le informazioni di stato e i risultati del collaudo storico riportati nei paragrafi successivi si riferiscono a revisioni precedenti; per la baseline definitiva consultare il README backend e il lock dei materiali.
 
