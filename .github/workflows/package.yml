@@ -9,6 +9,8 @@ permissions:
 
 jobs:
   package:
+    # The backend materials release is a dependency, not a complete project release.
+    if: github.event_name != 'release' || !startsWith(github.ref_name, 'backend-materials-')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -18,21 +20,57 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - name: Crea ZIP dei file versionati
+      - name: Test del verificatore dei materiali backend
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_install_backend_materials.py' -v
+      - name: Scarica i materiali backend verificati
+        id: materials
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lock=delivery/backend-materials.json
+          revision=$(git -C backend rev-parse HEAD)
+          test "$revision" = "$(jq -er .backend_revision "$lock")"
+          tag=$(jq -er .release_tag "$lock")
+          asset=$(jq -er .asset_name "$lock")
+          [[ "$tag" =~ ^backend-materials-[a-f0-9]{7}$ ]]
+          [[ "$asset" =~ ^wrinkle-wars-backend-materials-[a-f0-9]{7}\.zip$ ]]
+          destination=$(mktemp -d)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$destination"
+          test -f "$destination/$asset"
+          printf 'archive=%s\n' "$destination/$asset" >> "$GITHUB_OUTPUT"
+      - name: Crea ZIP dei sorgenti e dei materiali backend
         id: package
         shell: bash
+        env:
+          MATERIAL_ARCHIVE: ${{ steps.materials.outputs.archive }}
         run: |
           set -euo pipefail
           stage=$(mktemp -d)
+          trap 'rm -rf -- "$stage"' EXIT
           mkdir -p "$stage/wrinkle-wars"
           git archive --format=tar HEAD | tar -xf - -C "$stage/wrinkle-wars"
           for component in backend frontend marketing; do
             mkdir -p "$stage/wrinkle-wars/$component"
             git -C "$component" archive --format=tar HEAD | tar -xf - -C "$stage/wrinkle-wars/$component"
           done
-          safe_ref=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '_')
-          archive="$RUNNER_TEMP/wrinkle-wars-${safe_ref}.zip"
+          python3 -B .github/scripts/install_backend_materials.py \
+            --lock delivery/backend-materials.json \
+            --archive "$MATERIAL_ARCHIVE" \
+            --stage "$stage/wrinkle-wars" \
+            --backend-revision "$(git -C backend rev-parse HEAD)"
+          archive="$RUNNER_TEMP/gruppo-04-wrinklewars.zip"
+          test ! -e "$archive"
           (cd "$stage" && zip -qr "$archive" wrinkle-wars)
+          unzip -tq "$archive"
+          python3 -B .github/scripts/install_backend_materials.py \
+            --lock delivery/backend-materials.json \
+            --archive "$MATERIAL_ARCHIVE" \
+            --stage "$stage/wrinkle-wars" \
+            --backend-revision "$(git -C backend rev-parse HEAD)" \
+            --verify-package "$archive"
+          sha256sum "$archive"
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
       - name: Pubblica artifact
         uses: actions/upload-artifact@v4
@@ -40,6 +78,7 @@ jobs:
           name: wrinkle-wars-completo
           path: ${{ steps.package.outputs.archive }}
           if-no-files-found: error
+          compression-level: 0
       - name: Allega ZIP alla release
         if: github.event_name == 'release'
         env:
