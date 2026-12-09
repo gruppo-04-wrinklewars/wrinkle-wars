@@ -6,7 +6,21 @@ Wrinkle Wars è un gioco di carte ambientato nelle Terre Canute. Il progetto com
 
 Questa è la repository di integrazione: permette di scaricare i tre componenti nelle versioni esatte selezionate dal gruppo, avviarli insieme e distribuire un archivio ZIP completo.
 
-## Stato dell'integrazione — 8 dicembre 2026
+## Stato della consegna - 9 dicembre 2026
+
+| Componente | Revisione integrata |
+| --- | --- |
+| Backend | `f4b12752b6278fbef241c626a1328435c2c375da` (baseline funzionale `f6b2f5b`) |
+| Frontend | `62e02eea9ce4a30655e842f0587358725d441f82` |
+| Marketing | `c09cb2b2a4bc9ca945706c37c639e88b05245564` |
+
+Il puntatore backend incorpora le sole modifiche documentali BE-80 successive al collaudo funzionale. La baseline ha superato 404 test JUnit, 8 test Python, 306 richieste di carico e 18 richieste smoke scambi. Il workflow Compose integrato e i 24 controlli di integrazione frontend sono documentati nel README backend. I materiali aggiuntivi BE-80 comprendono 43 tabelle, 74 chiavi esterne, 69 immagini, 104 operazioni API e 657 file verificati con SHA-256. I due dump provengono esclusivamente da un database iniziale isolato con tre account staff dimostrativi, non da produzione. I dati e le credenziali dimostrative sono pubblici e non sono adatti a un servizio esposto.
+
+La release tecnica `backend-materials-f4b1275` conserva il solo archivio dei materiali. Il workflow `Package completo` scarica e verifica l'asset selezionato da `delivery/backend-materials.json`, controlla la revisione del backend e integra i file nello ZIP finale. Una mancanza o una difformita' blocca il packaging; non viene pubblicato uno ZIP parziale. Le revisioni frontend e marketing non cambiano con questo aggiornamento. La consegna complessiva richiede anche i materiali di competenza degli altri componenti.
+
+Le informazioni di stato e i risultati del collaudo storico riportati nei paragrafi successivi si riferiscono a revisioni precedenti; per la baseline definitiva consultare il README backend e il lock dei materiali.
+
+## Stato storico dell'integrazione - 8 dicembre 2026
 
 Questo snapshot di sviluppo non è una release ufficiale. Le versioni distribuite dal repository principale sono i commit dei submodule registrati, non necessariamente gli ultimi commit dei rispettivi branch main.
 
@@ -683,24 +697,21 @@ Se le regole della repository richiedono una PR, effettuare il commit su un bran
 
 ## 14. Generare e pubblicare lo ZIP completo
 
-Il workflow [Package completo](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions) è definito in .github/workflows/package.yml. Effettua il checkout ricorsivo dei commit registrati, archivia i file versionati della repository principale e dei tre componenti e crea un unico ZIP con cartella wrinkle-wars/.
+Il workflow [Package completo](https://github.com/gruppo-04-wrinklewars/wrinkle-wars/actions) effettua il checkout ricorsivo dei commit registrati e include i sorgenti versionati di backend, frontend e marketing. Scarica inoltre l'asset della release tecnica indicata in `delivery/backend-materials.json`. Verifica SHA-256, dimensione, revisione backend, elenco e hash dei singoli file, percorsi sicuri e assenza di collisioni. Dopo l'estrazione verifica anche lo ZIP finale.
 
-### Generare uno snapshot di lavoro
+### Generare il pacchetto
 
-1. Aprire la scheda Actions della repository principale.
-2. Selezionare **Package completo**.
-3. Premere **Run workflow**, scegliere main e confermare (serve l'autorizzazione necessaria).
-4. Aprire l'esecuzione e verificare l'esito positivo.
-5. Scaricare l'artifact **wrinkle-wars-completo**.
-6. Estrarre il file esterno e l'eventuale ZIP interno, verificare i tre componenti e il README.
+1. Aprire Actions e selezionare **Package completo**.
+2. Premere **Run workflow**, scegliere il branch `main` aggiornato e confermare.
+3. Verificare che tutti i passaggi del workflow siano riusciti, incluso `FINAL PACKAGE VERIFIED`.
+4. Scaricare l'artifact **wrinkle-wars-completo** ed estrarre lo ZIP interno `gruppo-04-wrinklewars.zip`.
+5. Verificare i tre componenti, il README, `database/`, `documentazione-tecnica/backend/`, `documentazione-progetto/backend/` e `SHA256SUMS.txt`.
 
-Un artifact può essere conservato per un periodo limitato e GitHub può richiedere l'accesso al proprio account. Non è una release ufficiale e non implica che il gioco sia completo. Il workflow esegue il packaging, non i test o la build applicativa. Include il file staff dimostrativo versionato, ma non `target/javadoc/`, il test privato o altri file ignorati. Per la consegna finale BE-80 rigenerare JavaDoc e predisporre separatamente i materiali locali autorizzati, senza pubblicare credenziali private.
+L'archivio contiene SQL, dump PostgreSQL, diagramma ER, dizionario dati, OpenAPI JSON/YAML, Swagger offline, JavaDoc HTML, analisi PDF, regolamento e guide backend. L'asset tecnico non viene inserito come ZIP annidato: i suoi file sono estratti nella radice `wrinkle-wars/`. Non occorre copiarli manualmente. Il file `SHA256SUMS.txt` riguarda i materiali backend, non tutti i sorgenti. Per aggiornare il backend, rigenerare e collaudare un nuovo archivio e registrare un nuovo asset e lock: non riutilizzare i materiali di una revisione incompatibile.
 
 ### Release ufficiale
 
-Solo dopo il collaudo completo, registrare i commit compatibili, aggiornare questa guida e creare un tag/versione sulla repository principale. Pubblicando la release, il workflow viene avviato e allega lo ZIP completo ai suoi Assets. Controllare l'esecuzione e scaricare l'asset per la verifica finale. Non distribuire gli archivi automatici Source code come progetto completo.
-
-Prima di qualsiasi pubblicazione verificare i materiali autorizzati e il contenuto dei file versionati: il workflow non filtra automaticamente informazioni riservate già presenti nei commit.
+La release `backend-materials-*` e' una dipendenza del packaging e non genera il pacchetto completo. Per una release del progetto usare un tag separato sul commit integrato e verificato; il workflow allega lo ZIP finale alla release. Non usare gli archivi automatici Source code: non includono il contenuto dei submodule e dei materiali aggiuntivi. I materiali sono pubblici: mai caricare dati reali, backup privati, token o credenziali di produzione. La generazione dello ZIP non sostituisce il collaudo applicativo o la verifica di completezza dei materiali frontend, marketing e presentazione finale.
 
 ---
 
